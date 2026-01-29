@@ -1,0 +1,314 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "a679e57c40abc02ddb0a",
+  "position": {
+    "x": 7.8105831876688381,
+    "y": 29.940568886063879,
+    "z": 0,
+    "height": 426.97854759256319,
+    "width": 829.22358175750833,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_BaseItem_new"
+                    }
+                  },
+                  "Property": "PA"
+                }
+              },
+              "queryRef": "Dim_BaseItem_new.PA",
+              "nativeQueryRef": "PA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Sales QTY for Accuracy"
+                }
+              },
+              "queryRef": "SFO Combo.Sales QTY for Accuracy",
+              "nativeQueryRef": "Actual Sales QTY",
+              "displayName": "Actual Sales QTY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Selected Frozen Forecast Total"
+                }
+              },
+              "queryRef": "SFO Combo.Selected Frozen Forecast Total (week, backfill, new model; total-safe)",
+              "nativeQueryRef": "Frozen Forecast QTY",
+              "displayName": "Frozen Forecast QTY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Accuracy"
+                }
+              },
+              "queryRef": "SFO Combo.Accuracy",
+              "nativeQueryRef": "Accuracy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SL data"
+                    }
+                  },
+                  "Property": "Weighted Avg Service Level"
+                }
+              },
+              "queryRef": "SL data.Weighted Avg Service Level",
+              "nativeQueryRef": "Service Level",
+              "displayName": "Service Level"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "86.96768653618193D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SL data.Weighted Avg Service Level"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "107.21080978290792D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Selected Frozen Forecast Total (week, backfill, new model; total-safe)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "87.1120750611399D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Sales QTY for Accuracy"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "71.27320821409356D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Accuracy"
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Accuracy"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SL data.Weighted Avg Service Level"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Sales QTY for Accuracy"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Selected Frozen Forecast Total (week, backfill, new model; total-safe)"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "f9563ebd09944e0f9e8f",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "SFO Combo"
+              }
+            },
+            "Property": "Sales QTY for Accuracy Total"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "s1",
+              "Entity": "SFO Combo",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "Comparison": {
+                      "ComparisonKind": 0,
+                      "Left": {
+                        "Measure": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "s1"
+                            }
+                          },
+                          "Property": "Sales QTY for Accuracy Total"
+                        }
+                      },
+                      "Right": {
+                        "Literal": {
+                          "Value": "null"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "a637fc0923255b4c87e4",
+  "position": {
+    "x": 155.91220339684315,
+    "y": 193.19555638304476,
+    "z": 0,
+    "height": 467.7366101905294,
+    "width": 462.65251660150193,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "PCD_Text"
+                }
+              },
+              "queryRef": "Dim_Date.SSD_Text",
+              "nativeQueryRef": "Sales Start Date",
+              "displayName": "Sales Start Date"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Sales QTY for Accuracy"
+                }
+              },
+              "queryRef": "SFO Combo.Sales QTY for Accuracy",
+              "nativeQueryRef": "Actual Sales QTY",
+              "displayName": "Actual Sales QTY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Selected Frozen Forecast Total"
+                }
+              },
+              "queryRef": "SFO Combo.Selected Frozen Forecast Total (week, backfill, new model, with total)",
+              "nativeQueryRef": "Frozen Forecast QTY",
+              "displayName": "Frozen Forecast QTY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Accuracy"
+                }
+              },
+              "queryRef": "SFO Combo.Accuracy",
+              "nativeQueryRef": "Accuracy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SL data"
+                    }
+                  },
+                  "Property": "Weighted Avg Service Level"
+                }
+              },
+              "queryRef": "SL data.Weighted Avg Service Level",
+              "nativeQueryRef": "Service level",
+              "displayName": "Service level"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "87.0996057496746D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Date.SSD_Text"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "90.2081849711299D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Sales QTY for Accuracy"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "110.23421494001548D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Selected Frozen Forecast Total (week, backfill, new model, with total)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "69.894344207745D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Accuracy"
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Accuracy"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Sales QTY for Accuracy"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Selected Frozen Forecast Total (week, backfill, new model, with total)"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "a68dffe870a70e9598a3",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Dim_Weeks"
+              }
+            },
+            "Property": "SYW"
+          }
+        },
+        "type": "Categorical",
+        "howCreated": "User",
+        "objects": {
+          "general": [
+            {
+              "properties": {}
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

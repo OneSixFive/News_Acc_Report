@@ -1,0 +1,173 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "53b051e9cbc9602ad516",
+  "position": {
+    "x": 527.59716233133952,
+    "y": 108.25427736820141,
+    "z": 2000,
+    "height": 602.805397134511,
+    "width": 313.36764501321466,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_BaseItem_new"
+                    }
+                  },
+                  "Property": "Family Name"
+                }
+              },
+              "queryRef": "Dim_BaseItem_new.Family Name",
+              "nativeQueryRef": "Family Name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "PCD_Text"
+                }
+              },
+              "queryRef": "Dim_Date.PCD_Text",
+              "nativeQueryRef": "PCD_Text"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EDS data"
+                    }
+                  },
+                  "Property": "EDS Sales Quantity"
+                }
+              },
+              "queryRef": "EDS data.EDS Sales Quantity",
+              "nativeQueryRef": "EDS Sales Quantity"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "EDS data"
+                  }
+                },
+                "Property": "EDS Sales Quantity"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "91.26982606283161D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "EDS data.EDS Sales Quantity"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "86.9504014259272D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Date.PCD_Text"
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "EDS data.EDS Sales Quantity"
+          }
+        },
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "styleTotal": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Date.PCD_Text"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

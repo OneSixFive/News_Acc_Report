@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "f8b29e7c29609045b629",
+  "position": {
+    "x": 15.929306787369422,
+    "y": 112.39010899977315,
+    "z": 1000,
+    "height": 587.61442815629425,
+    "width": 1220.3618922101352,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_BaseItem_new"
+                    }
+                  },
+                  "Property": "Base Item"
+                }
+              },
+              "queryRef": "Dim_BaseItem_new.Base Item",
+              "nativeQueryRef": "Base Item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "PCD_Text"
+                }
+              },
+              "queryRef": "Dim_Date.PCD_Text",
+              "nativeQueryRef": "PCD_Text"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Sales weekly"
+                        }
+                      },
+                      "Property": "Sales Quantity"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Sales weekly.Sales Quantity)",
+              "nativeQueryRef": "Sum of Sales Quantity"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Sales QTY for Accuracy"
+                }
+              },
+              "queryRef": "SFO Combo.Sales QTY for Accuracy",
+              "nativeQueryRef": "Sales QTY for Accuracy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Sales QTY for Accuracy Total"
+                }
+              },
+              "queryRef": "SFO Combo.Sales QTY for Accuracy Total",
+              "nativeQueryRef": "Sales QTY for Accuracy Total"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Selected Frozen Forecast Total"
+                }
+              },
+              "queryRef": "SFO Combo.Selected Frozen Forecast Total",
+              "nativeQueryRef": "Selected Frozen Forecast Total"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "SFO Combo"
+                  }
+                },
+                "Property": "Sales QTY for Accuracy"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

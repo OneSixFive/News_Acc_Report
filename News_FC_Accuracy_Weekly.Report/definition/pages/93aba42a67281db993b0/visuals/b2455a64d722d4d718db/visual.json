@@ -1,0 +1,135 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b2455a64d722d4d718db",
+  "position": {
+    "x": 689.33753943217664,
+    "y": 168.07570977917982,
+    "z": 2000,
+    "height": 541.70347003154575,
+    "width": 582.5867507886436,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_BaseItem_new"
+                    }
+                  },
+                  "Property": "Base Item"
+                }
+              },
+              "queryRef": "Dim_BaseItem_new.Base Item",
+              "nativeQueryRef": "Base Item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "PCD_Text"
+                }
+              },
+              "queryRef": "Dim_Date.PCD_Text",
+              "nativeQueryRef": "PCD_Text"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EDS data"
+                    }
+                  },
+                  "Property": "EDS Sales Quantity"
+                }
+              },
+              "queryRef": "EDS data.EDS Sales Quantity",
+              "nativeQueryRef": "EDS Sales Quantity"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "77.60754866756149D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "EDS data.EDS Sales Quantity"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "81.27154152044525D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_Date.PCD_Text"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "400.10078147767445D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Dim_BaseItem_new.Base Item"
+          }
+        }
+      ],
+      "columnFormatting": [
+        {
+          "properties": {
+            "styleHeader": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Right'"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "EDS data.EDS Sales Quantity"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

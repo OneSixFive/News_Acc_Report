@@ -1,0 +1,223 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "22b357fa54290956b88d",
+  "position": {
+    "x": 15.786526406474941,
+    "y": 112.36292324608634,
+    "z": 1000,
+    "height": 587.8159538410963,
+    "width": 1263.8507317183762,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_BaseItem_new"
+                    }
+                  },
+                  "Property": "Base Item"
+                }
+              },
+              "queryRef": "Dim_BaseItem_new.Base Item",
+              "nativeQueryRef": "Base Item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Date"
+                    }
+                  },
+                  "Property": "PCD_Text"
+                }
+              },
+              "queryRef": "Dim_Date.PCD_Text",
+              "nativeQueryRef": "PCD_Text"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_Weeks"
+                    }
+                  },
+                  "Property": "SYW"
+                }
+              },
+              "queryRef": "Dim_Weeks.SYW",
+              "nativeQueryRef": "SYW"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Sales weekly"
+                        }
+                      },
+                      "Property": "Sales Quantity"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(Sales weekly.Sales Quantity)",
+              "nativeQueryRef": "Sum of Sales Quantity"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Sales QTY for Accuracy"
+                }
+              },
+              "queryRef": "SFO Combo.Sales QTY for Accuracy",
+              "nativeQueryRef": "Sales QTY for Accuracy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Sales QTY for Accuracy Total"
+                }
+              },
+              "queryRef": "SFO Combo.Sales QTY for Accuracy Total",
+              "nativeQueryRef": "Sales QTY for Accuracy Total"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "SFO Combo"
+                    }
+                  },
+                  "Property": "Selected Frozen Forecast Total"
+                }
+              },
+              "queryRef": "SFO Combo.Selected Frozen Forecast Total",
+              "nativeQueryRef": "Selected Frozen Forecast Total"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "SFO Combo"
+                        }
+                      },
+                      "Property": "Frozen FC PCDQuantity"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(SFO Combo.Frozen FC PCDQuantity)",
+              "nativeQueryRef": "Sum of Frozen FC PCDQuantity"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "SFO Combo"
+                  }
+                },
+                "Property": "Selected Frozen Forecast Total"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "89.24409272966675D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Sales QTY for Accuracy"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "96.46852669263293D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Sales QTY for Accuracy Total"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "103.92672864888223D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "SFO Combo.Selected Frozen Forecast Total"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "121.36421271011749D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(SFO Combo.Frozen FC PCDQuantity)"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

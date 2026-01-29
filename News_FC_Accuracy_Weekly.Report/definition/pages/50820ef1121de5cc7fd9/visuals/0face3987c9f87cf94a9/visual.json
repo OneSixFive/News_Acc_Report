@@ -1,0 +1,242 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "0face3987c9f87cf94a9",
+  "position": {
+    "x": 650.057171420538,
+    "y": 102.37120809772252,
+    "z": 1000,
+    "height": 607.82904808022738,
+    "width": 621.90508919366425,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Dim_BaseItem_new"
+                    }
+                  },
+                  "Property": "Family Name"
+                }
+              },
+              "queryRef": "Dim_BaseItem_new.Family Name",
+              "nativeQueryRef": "Family Name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RU_Sales"
+                    }
+                  },
+                  "Property": "Total Sales Quantity RU"
+                }
+              },
+              "queryRef": "RU_Sales.Total Sales Quantity RU",
+              "nativeQueryRef": "RU Sales QTY",
+              "displayName": "RU Sales QTY"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "RU_SFO"
+                        }
+                      },
+                      "Property": "RU FC QTY"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(RU_SFO.RU FC QTY)",
+              "nativeQueryRef": "RU Forecast QTY",
+              "displayName": "RU Forecast QTY"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RU_SFO"
+                    }
+                  },
+                  "Property": "Sales FC Accuracy %"
+                }
+              },
+              "queryRef": "RU_SFO.Sales FC Accuracy %",
+              "nativeQueryRef": "Sales FC  Accuracy %",
+              "displayName": "Sales FC  Accuracy %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RU_SL"
+                    }
+                  },
+                  "Property": "Service Level (Weighted) %"
+                }
+              },
+              "queryRef": "RU_SL.Service Level (Weighted) %",
+              "nativeQueryRef": "Service Level",
+              "displayName": "Service Level"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RU_SFO"
+                    }
+                  },
+                  "Property": "Active Stores (Weighted) %"
+                }
+              },
+              "queryRef": "RU_SFO.Active Stores (Weighted) %",
+              "nativeQueryRef": "Active Stores %",
+              "displayName": "Active Stores %"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "RU_Sales"
+                    }
+                  },
+                  "Property": "Retail vs. Ref price RU"
+                }
+              },
+              "queryRef": "RU_Sales.Retail vs. Ref price RU",
+              "nativeQueryRef": "Retail vs. Ref price RU"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Aggregation": {
+                "Expression": {
+                  "Column": {
+                    "Expression": {
+                      "SourceRef": {
+                        "Entity": "RU_SFO"
+                      }
+                    },
+                    "Property": "RU FC QTY"
+                  }
+                },
+                "Function": 0
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "81.59464205358255D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sum(RU_SFO.RU FC QTY)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "90.93798003025607D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RU_SL.Service Level (Weighted) %"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "102.28448954603935D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RU_SFO.Active Stores (Weighted) %"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "84.25509141454845D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RU_Sales.Retail vs. Ref price RU"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "82.6289546217311D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RU_SFO.Sales FC Accuracy %"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "77.64298050730466D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "RU_Sales.Total Sales Quantity RU"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
