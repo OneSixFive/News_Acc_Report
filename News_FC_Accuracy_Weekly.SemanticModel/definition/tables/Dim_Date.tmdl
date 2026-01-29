@@ -1,0 +1,42 @@
+table Dim_Date
+	lineageTag: d9bd7b82-12c4-4807-b677-445390d8ba05
+
+	column Dim_Date
+		formatString: dd/mm/yyyy
+		lineageTag: f9ae3815-6590-49d5-b127-024f343ffdaa
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dim_Date]
+
+		variation Variation
+			isDefault
+			relationship: ff5af142-c5a7-4942-adf3-63beebe24117
+			defaultHierarchy: LocalDateTable_26092dd8-9391-44e6-a0f8-35c5fd2c9532.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column PCD_Text = ```
+			FORMAT('Dim_Date'[Dim_Date], "yyyy-MM-dd")
+			
+			```
+		lineageTag: bf343072-6e3a-4f82-a928-1de4503433ac
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Date = calculated
+		mode: import
+		source = ```
+				DISTINCT(
+				    UNION(
+				        SELECTCOLUMNS('EDS data', "Dim_Date", 'EDS data'[Global EDS]),
+				        SELECTCOLUMNS('Sales weekly', "Dim_Date", 'Sales weekly'[Global SSD])
+				    )
+				)
+				
+				```
+
+	annotation PBI_Id = b8f69f43c21a44f98d158de6025c453c
+

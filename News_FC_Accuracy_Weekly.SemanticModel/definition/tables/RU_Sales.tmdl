@@ -1,0 +1,161 @@
+table RU_Sales
+	lineageTag: 94310ed7-8e5c-4edc-b68f-a33bf655a0a7
+
+	measure 'Total Sales Quantity RU' =
+			
+			SUM(RU_Sales[Quantity Specific YW])
+		formatString: #,0
+		lineageTag: a7ef0a67-c020-4058-a046-f32e3cf3e39e
+
+	measure 'Total Sales Value RU' =
+			
+			SUM(RU_Sales[Sales Specific YW])
+		lineageTag: 5cdc8b91-64f2-426b-ae21-b058018330b3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Retail vs. Ref price RU' = ```
+			
+			VAR _result =
+			    DIVIDE (
+			        SUM ( RU_Sales[Sales Specific YW] ),
+			        SUM ( RU_Sales[Rec_Price_Sales_RU] ),
+			        0          -- ← your existing “else 0” stays
+			    ) - 1
+			RETURN
+			    IF (          -- test for “-100 %”
+			        ABS ( _result + 1 ) < 1e-6,   -- tolerance avoids floating-point hiccups
+			        BLANK (),
+			        _result
+			    )
+			
+			
+			```
+		formatString: 0\ %;-0\ %;0\ %
+		lineageTag: 829a64dd-12e1-4e47-b220-e098648f8c14
+
+	column PA
+		dataType: string
+		lineageTag: ee5a5331-64ed-4d92-997c-faaca3818259
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: f742caf9-cd02-4749-83b3-1b03593d1fc5
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: e3b44039-e1a5-4f24-b468-37a3bc1b8813
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sale Start Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 60d6a10f-f22d-4461-95fa-75a1ecc3b167
+		summarizeBy: none
+		sourceColumn: Sale Start Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Retail Unit Code'
+		dataType: string
+		lineageTag: 20ded846-2eff-4767-a1bd-6b9e4316bb41
+		summarizeBy: none
+		sourceColumn: Retail Unit Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Retail Unit'
+		dataType: string
+		lineageTag: aeca43ea-83d4-4240-9b1a-ee6cfec8bdc0
+		summarizeBy: none
+		sourceColumn: Retail Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Week'
+		dataType: int64
+		formatString: 0
+		lineageTag: 28900103-0d46-4c05-a051-35c95b9e5895
+		summarizeBy: none
+		sourceColumn: Year Week
+
+		annotation SummarizationSetBy = Automatic
+
+	column Week
+		dataType: int64
+		formatString: 0
+		lineageTag: fdc6827f-ff1b-446c-8a05-90850e95d031
+		summarizeBy: sum
+		sourceColumn: Week
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Specific YW'
+		dataType: double
+		lineageTag: 68d0f3df-327b-4b67-8335-ef71d8e55d28
+		summarizeBy: sum
+		sourceColumn: Sales Specific YW
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Quantity Specific YW'
+		dataType: int64
+		formatString: 0
+		lineageTag: 803ef919-6346-4239-9e0b-1fa85b562289
+		summarizeBy: sum
+		sourceColumn: Quantity Specific YW
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rec_Price_Sales_RU = ```
+			(RU_Sales[Total Sales Quantity RU] * 
+			              CALCULATE(MAX(Rec_Ret_Price[Recommended Price (incl. VAT)]),
+			                        FILTER(Rec_Ret_Price, Rec_Ret_Price[Base item no] = RU_Sales[Base item no]))/1.2)
+			```
+		lineageTag: 20f06b4f-3e25-4a06-951f-78d652fd0213
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Base item no'
+		dataType: string
+		lineageTag: b1a21ee5-05a4-49a2-95eb-10862511fe64
+		summarizeBy: none
+		sourceColumn: Base item no
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RU_Sales = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news_RU.xlsx"), null, true),
+				    Sales_Sheet = Source{[Item="Sales",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sales_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PA", type text}, {"Family Name", type text}, {"Base Item", type text}, {"Sale Start Date", type date}, {"Retail Unit Code", type text}, {"Retail Unit", type text}, {"Year Week", Int64.Type}, {"Week", Int64.Type}, {"Sales Specific YW", type number}, {"Quantity Specific YW", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Base item no", each Text.Start([Base Item],8)),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"Base item no", type text}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

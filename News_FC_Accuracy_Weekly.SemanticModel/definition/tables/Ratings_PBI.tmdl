@@ -1,0 +1,83 @@
+table Ratings_PBI
+	lineageTag: 61c9117a-39f8-4481-83e3-64c8a76c2eb8
+
+	column HFB
+		dataType: string
+		lineageTag: be7869fa-94f8-4f10-a0fd-b1fd1751a231
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: fbe8f10b-a01f-47fd-85c4-399dae26edea
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 66f545bc-ce8e-4957-aa5e-6f846e5dfeb3
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: d865815d-7538-4618-af46-875f014d121b
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: 0edff92b-51b7-44ad-9937-ce03e1b6e003
+		summarizeBy: sum
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sale Start Date Global'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 39fd27a7-492b-469d-98a0-a4998179dea4
+		summarizeBy: none
+		sourceColumn: Sale Start Date Global
+
+		variation Variation
+			isDefault
+			relationship: 5fe5817f-dde8-4e91-af33-b5de110ab853
+			defaultHierarchy: LocalDateTable_d44a27b2-2508-4b22-9ebf-3146b77510fe.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Overall rating'
+		dataType: double
+		lineageTag: 06a9aa96-1eea-45b6-900a-d616641f551f
+		summarizeBy: sum
+		sourceColumn: Overall rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Ratings_PBI = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news.xlsx"), null, true),
+				    Ratings_PBI_Sheet = Source{[Item="Ratings_PBI",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Ratings_PBI_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"HFB", type text}, {"PA", type text}, {"Family Name", type text}, {"Base Item", type text}, {"SYW", Int64.Type}, {"Sale Start Date Global", type date}, {"Overall rating", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

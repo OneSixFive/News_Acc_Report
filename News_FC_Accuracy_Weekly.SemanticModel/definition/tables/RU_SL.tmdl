@@ -1,0 +1,117 @@
+table RU_SL
+	lineageTag: 6f3f5474-33d6-4f1d-a307-37345f4dcde9
+
+	measure 'Service Level (Weighted) %' =
+			
+			VAR _Numerator =
+			    SUMX (                       -- row‑by‑row multiplication → Σ(SL × Qty)
+			        'RU_SL',
+			        RU_SL[RU SL] * RU_SL[RU Sales QTY W]
+			    )
+			VAR _Denominator = SUM ( RU_SL[RU Sales QTY W] )
+			RETURN
+			    DIVIDE ( _Numerator , _Denominator )
+		formatString: 0\ %;-0\ %;0\ %
+		lineageTag: d5beec6e-b3e9-443d-868a-a857c7ed9f7b
+
+	column RU
+		dataType: string
+		lineageTag: 4c309779-17b8-44bd-92f2-9a13a84717ff
+		summarizeBy: none
+		sourceColumn: RU
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: c716aafc-ae8f-4657-bfa2-c3a094b0841d
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: 509484da-b0d9-42c4-9ac1-fd53a4e927c0
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: 601a7782-15dd-4d89-ac63-e1abd2651245
+		summarizeBy: none
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 09b2e7e0-e93e-4b7e-9122-3065ebe42d59
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RU SSD'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 28f90ce0-deb9-4033-989b-46ca9fb807eb
+		summarizeBy: none
+		sourceColumn: RU SSD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'RU SL'
+		dataType: double
+		lineageTag: 5d6052a0-f86b-42ee-98dd-c9ed5eaef905
+		summarizeBy: sum
+		sourceColumn: RU SL
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'RU Sales QTY W'
+		dataType: double
+		lineageTag: fe43eb9f-05e5-4f02-8233-2f20ee644ae5
+		summarizeBy: sum
+		sourceColumn: RU Sales QTY W
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Base item no'
+		dataType: string
+		lineageTag: 95c80a18-099d-4abe-a08d-56af667b37e8
+		summarizeBy: none
+		sourceColumn: Base item no
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RU_SL = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news_RU.xlsx"), null, true),
+				    SL_Sheet = Source{[Item="SL",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(SL_Sheet, [PromoteAllScalars=true]),
+				    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each ([#"SSD RU - Sale Start Date Retail Unit"] <> null)),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"RU Code - Retail Unit Code", type text}, {"PA - Product Area", type text}, {"Base Item", type text}, {"Week", Int64.Type}, {"Family Name", type text}, {"SSD RU - Sale Start Date Retail Unit", type date}, {"Service Level", type text}, {"Forecast QTY", type number}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","-","1",Replacer.ReplaceText,{"Service Level"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value",{{"Service Level", type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"RU Code - Retail Unit Code", "RU"}, {"PA - Product Area", "PA"}, {"SSD RU - Sale Start Date Retail Unit", "RU SSD"}, {"Week", "SYW"}, {"Service Level", "RU SL"}, {"Forecast QTY", "RU Sales QTY W"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Base item no", each Text.Start([Base Item],8)),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"Base item no", type text}})
+				in
+				    #"Changed Type2"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

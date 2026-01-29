@@ -1,0 +1,129 @@
+table 'Sort table'
+	lineageTag: e8c80894-bd4d-41f4-a109-d7260635d92f
+
+	column HFB
+		dataType: string
+		lineageTag: ac9a616f-501e-4314-a5f6-9e8f445c724f
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: 35033266-930d-40ca-a069-8945ea25a568
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: c2323bc9-76e6-4879-b46c-b9a210014cec
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: fdbb5771-cd4b-43e6-832c-4ba35c507851
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0619de22-7dfa-457b-870e-e99ea58a1542
+		summarizeBy: none
+		sourceColumn: Global SSD
+
+		variation Variation
+			isDefault
+			relationship: e9b88a14-05e0-4f42-b634-827151806518
+			defaultHierarchy: LocalDateTable_23cb5e57-7bbc-42da-8b69-8a3264abe34a.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: 928673bc-9574-42c3-9fac-1a47aa6756bc
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD Text'
+		dataType: string
+		lineageTag: 5085e82c-6086-40b5-b82a-f40ef75f0606
+		summarizeBy: none
+		sourceColumn: Global SSD Text
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: f90f8dd9-825a-4d00-8021-4efa3e354b3a
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: 6fcbb23c-fd82-4635-9c4b-4d819860d8b5
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global EDS'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a7b65632-b008-4f6b-92aa-be4a4c39872f
+		summarizeBy: none
+		sourceColumn: Global EDS
+
+		variation Variation
+			isDefault
+			relationship: cb64aa0d-fa5d-42da-a210-b8189949b463
+			defaultHierarchy: LocalDateTable_9284a9a9-6459-4e21-9b65-ba8249534bd1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Global EDS Text'
+		dataType: string
+		lineageTag: 9bb3fd43-e179-487c-bc51-d8db2b0c3cda
+		summarizeBy: none
+		sourceColumn: Global EDS Text
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: d656ab2e-c2ce-4835-affb-8c416622c4c7
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Sort table' = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({#"Sales weekly", #"EDS data"}),
+				    #"Removed Duplicates" = Table.Distinct(Source, {"ItemSSDKey"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Removed Duplicates",{"Sales Quantity", "Sales Value ", "SYW"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

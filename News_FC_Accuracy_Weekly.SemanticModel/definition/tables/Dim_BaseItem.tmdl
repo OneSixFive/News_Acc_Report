@@ -1,0 +1,78 @@
+table Dim_BaseItem
+	lineageTag: 776c0a3c-e0cf-4e98-92b0-1aa8aa0fbf0f
+
+	column 'Family Name' = ```
+			
+			VAR FromSalesWeekly =
+			    CALCULATE(
+			        FIRSTNONBLANK('Sales weekly'[Family Name], 1),
+			        FILTER('Sales weekly', 'Sales weekly'[Base Item No] = 'Dim_BaseItem'[Base item no])
+			    )
+			VAR FromEDSData =
+			    CALCULATE(
+			        FIRSTNONBLANK('EDS data'[Family Name], 1),
+			        FILTER('EDS data', 'EDS data'[Base Item No] = 'Dim_BaseItem'[Base item no])
+			    )
+			RETURN
+			    COALESCE(FromSalesWeekly, FromEDSData)
+			
+			```
+		lineageTag: fdff253c-e9c6-4aa0-98d7-c6d1a37ea27b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA = ```
+			
+			VAR FromSalesWeekly =
+			    CALCULATE(
+			        FIRSTNONBLANK('Sales weekly'[PA], 1),
+			        FILTER('Sales weekly', 'Sales weekly'[Base Item No] = 'Dim_BaseItem'[Base item no])
+			    )
+			VAR FromEDSData =
+			    CALCULATE(
+			        FIRSTNONBLANK('EDS data'[PA], 1),
+			        FILTER('EDS data', 'EDS data'[Base Item No] = 'Dim_BaseItem'[Base item no])
+			    )
+			RETURN
+			    COALESCE(FromSalesWeekly, FromEDSData)
+			
+			```
+		lineageTag: ab9abb14-0b95-48e5-9bad-ed882ea3bb54
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No' = LEFT([PA], 4)
+		lineageTag: 0262dba8-8293-45f4-b0b4-35d49d9eee3a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		lineageTag: da3a227b-ca26-4544-98f5-3ec765446e32
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Base Item]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base item no' = left(Dim_BaseItem[Base Item],8)
+		lineageTag: fe24c7ea-1452-4a4e-9876-985632e8dd9f
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_BaseItem = calculated
+		mode: import
+		source =
+				DISTINCT(
+				    UNION(
+				        SELECTCOLUMNS('Sales weekly', "Base Item", 'Sales weekly'[Base Item]),
+				        SELECTCOLUMNS('EDS data', "Base Item", 'EDS data'[Base Item]),
+				        SELECTCOLUMNS('SFO FY25', "Base Item", 'SFO FY25'[Base Item])
+				    )
+				)
+
+	annotation PBI_Id = b0812ae082b044e2932ec0ad7cd65b8d
+

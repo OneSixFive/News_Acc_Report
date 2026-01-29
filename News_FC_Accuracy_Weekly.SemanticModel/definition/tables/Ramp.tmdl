@@ -1,0 +1,42 @@
+table Ramp
+	lineageTag: 0bfcad5b-ff55-4692-97d4-e5ae458bb165
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: cfd00c2c-0172-4cbd-b8c3-593c325b2dc5
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: 90ea652d-7d23-4689-962d-7d5012e353a8
+		summarizeBy: none
+		sourceColumn: WeekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column RampKey = FORMAT([Month], "0") & FORMAT([WeekNumber], "00")
+		lineageTag: c86f5327-f932-412c-af37-54237c453f2e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ramp = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news.xlsx"), null, true),
+				    Ramp_Sheet = Source{[Item="Ramp",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Ramp_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Month", Int64.Type}, {"WeekNumber", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

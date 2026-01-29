@@ -1,0 +1,196 @@
+table 'Sales weekly'
+	lineageTag: 37a99f12-eab1-4651-94b4-11f8f8891455
+
+	measure 'Total Sales Quantity' = ```
+			
+			SUM('Sales weekly'[Sales Quantity])
+			
+			```
+		formatString: #,0
+		lineageTag: eabe1059-3fa2-41f7-81c6-5c8abac099c5
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Retail vs. Ref price' = ```
+			
+			DIVIDE(
+			    SUM('Sales weekly'[Sales Value ]),
+			    SUM('Sales weekly'[Rec_Price_Sales]),
+			    0
+			) -1
+			
+			```
+		formatString: 0\ %;-0\ %;0\ %
+		lineageTag: d362b541-8669-4dec-98e2-a46bb2293ef3
+
+	column PA
+		dataType: string
+		lineageTag: a802c27f-ab82-49ac-9b04-11e470fafb3d
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 1885b6f8-ed33-443e-8c13-545eca48d420
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: d2957617-4b36-4b19-a834-16fd7c445355
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f7d0b663-1f1a-4f52-b19e-99d46b4e59d3
+		summarizeBy: none
+		sourceColumn: Global SSD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: 148e42d4-17dd-4da0-8529-94d662e383f3
+		summarizeBy: none
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Value '
+		dataType: double
+		lineageTag: 318a81f1-efc9-4620-81fb-337d441b575c
+		summarizeBy: sum
+		sourceColumn: "Sales Value "
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Quantity'
+		dataType: int64
+		formatString: #,0
+		lineageTag: f677e492-6077-407d-b3fb-402068185d96
+		summarizeBy: sum
+		sourceColumn: Sales Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column HFB
+		dataType: string
+		lineageTag: 7e603f92-eaec-41e4-8cea-e1a4372d7dde
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: 80b307ea-cca5-4e7f-8af8-1c01828c857b
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD Text'
+		dataType: string
+		lineageTag: 39ebfd9f-7c2d-4a3c-a385-cea17f9af8eb
+		summarizeBy: none
+		sourceColumn: Global SSD Text
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: 6ced38cd-61af-428b-972c-57bcf6e55aa4
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: d50d8e6e-004f-4e7a-bd7c-778d7cf0123a
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rankx =
+			
+			VAR CurrentSYW = 'Sales weekly'[SYW]
+			RETURN
+			    RANKX(
+			        FILTER(
+			            'Sales weekly',
+			            'Sales weekly'[SYW] = CurrentSYW
+			        ),
+			        'Sales weekly'[Sales Quantity],
+			        ,
+			        DESC,
+			        Dense
+			    )
+		formatString: 0
+		lineageTag: de33f751-333f-4959-89bb-baf6aa6e5b50
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rec_Price_Sales = ```
+			('Sales weekly'[Total Sales Quantity] * 
+			              CALCULATE(MAX(Rec_Ret_Price[Recommended Price (incl. VAT)]),
+			                        FILTER(Rec_Ret_Price, Rec_Ret_Price[Base Item] = 'Sales weekly'[Base Item])))/1.2
+			
+			
+			```
+		lineageTag: 5ed73493-249c-4712-8d45-2c86df94e317
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: e2dac4d8-3799-45d5-aa77-aa4638ee6b31
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Sales weekly' = m
+		mode: import
+		source = ```
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news.xlsx"), null, true),
+				    #"Sales weekly_Sheet" = Source{[Item="Sales weekly",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Sales weekly_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"PA", type text}, {"Family Name", type text}, {"Base Item", type text}, {"Global SSD", type date}, {"SYW", Int64.Type}, {"Sales Value ", type number}, {"Sales Quantity", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "ItemSSDKey", each Text.Start([Base Item], 8) & "-" & Date.ToText([Global SSD], "yyyy-MM-dd")),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "Global SSD Text", each Text.From([Global SSD])),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "PA No", each Text.Start([PA], 4)),
+				    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "ItemSSDSYWKey", each Text.Start([Base Item], 8) & "-" & 
+				Date.ToText([Global SSD], "yyyy-MM-dd") & "-" & 
+				Text.From([SYW])),
+				    #"Filtered Rows" = Table.SelectRows(#"Added Custom3", each ([Base Item] <> null)),
+				    #"Added Custom4" = Table.AddColumn(#"Filtered Rows", "Base Item No", each Text.Start([Base Item],8)),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom4",{{"Base Item No", type text}}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Changed Type1", each [Base Item] <> null and [Base Item] <> "")
+				in
+				    #"Filtered Rows1"
+				```
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

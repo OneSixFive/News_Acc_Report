@@ -1,0 +1,165 @@
+table Dim_ItemSSD
+	lineageTag: a0b3dd7a-001a-4394-9c33-6bdd9da0a013
+
+	measure 'Show All Available Weeks (Direct)' = ```
+			
+			VAR CurrentItemSSD = SELECTEDVALUE('Dim_ItemSSD'[ItemSSDKey])
+			RETURN
+			IF(
+			    ISBLANK(CurrentItemSSD),
+			    "No single ItemSSDKey selected",
+			    CONCATENATEX(
+			        CALCULATETABLE(
+			            VALUES('Dim_Weeks'[SYW]),
+			            REMOVEFILTERS(),  // Remove ALL filters from EVERYWHERE
+			            TREATAS({CurrentItemSSD}, 'Dim_ItemSSD'[ItemSSDKey]),
+			            'SFO Combo'       // Now apply the item filter and fact table
+			        ),
+			        'Dim_Weeks'[SYW],
+			        ", "
+			    )
+			)
+			
+			
+			
+			```
+		lineageTag: 9a91c200-bc46-4ed6-ba1f-f19c86edb695
+
+	measure AllForecastWeeksForItemNoFilters = ```
+			
+			VAR CurrentItemSSD = SELECTEDVALUE('Dim_ItemSSD'[ItemSSDKey])
+			RETURN
+			IF(
+			    ISBLANK(CurrentItemSSD),
+			    "No single ItemSSDKey selected",
+			    CONCATENATEX(
+			        CALCULATETABLE(
+			            VALUES('SFO Combo'[SYW]),
+			            REMOVEFILTERS(), 
+			            TREATAS({CurrentItemSSD}, 'Dim_ItemSSD'[ItemSSDKey])
+			        ),
+			        'SFO Combo'[SYW],
+			        ", "
+			    )
+			)
+			
+			```
+		lineageTag: b8f65b22-2412-4bf4-a2d6-7c2dfc2f5cb0
+
+	column HFB
+		dataType: string
+		lineageTag: 36afdb81-a43e-4ce0-afd7-d6995c5986f0
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: beb55d41-bf16-4a36-b002-47b552f0ba6c
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 38b2811f-d767-4b31-866b-aaa433e6c3d1
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: 1a20b942-406d-4514-87b0-7743a9a1d3fe
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 98aa9076-6fd4-402c-a67b-41e32cedb3a8
+		summarizeBy: none
+		sourceColumn: Global SSD
+
+		variation Variation
+			isDefault
+			relationship: d97a2f43-b5a1-487a-b01c-96a29df98b17
+			defaultHierarchy: LocalDateTable_c50371a4-b4b5-418b-b0cd-96f3c521a845.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: 3ea03723-da87-4d86-ba3b-f63156a5c1a1
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD Text'
+		dataType: string
+		lineageTag: 93b1c7f4-1179-46ab-a462-1129e1474cff
+		summarizeBy: none
+		sourceColumn: Global SSD Text
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: 6e19986a-f3ad-40eb-8ce4-1813882b80d2
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No.1'
+		dataType: string
+		lineageTag: 33052257-6cb3-4bff-89fd-848b88e382aa
+		summarizeBy: none
+		sourceColumn: PA No.1
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: 0f15d83a-6eba-42ba-b1ed-3518ab463d14
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: 09aa9d45-e307-4e51-9dc5-7a816e7be36e
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_ItemSSD = m
+		mode: import
+		source =
+				let
+				    Source = #"Sales weekly",
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"SYW", "Sales Value ", "Sales Quantity"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns", {"Base Item", "Global SSD"}),
+				    #"Sorted Rows" = Table.Sort(#"Removed Duplicates",{{"Base Item", Order.Ascending}}),
+				    #"Added Custom" = Table.AddColumn(#"Sorted Rows", "PA No.1", each Text.Start([PA], 4)),
+				    #"Sorted Rows1" = Table.Sort(#"Added Custom",{{"Base Item", Order.Descending}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Sorted Rows1", each ([Base Item] <> null and [Base Item] <> "")),
+				    #"Removed Duplicates1" = Table.Distinct(#"Filtered Rows", {"ItemSSDKey"})
+				in
+				    #"Removed Duplicates1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

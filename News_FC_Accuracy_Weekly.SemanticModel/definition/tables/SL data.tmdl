@@ -1,0 +1,158 @@
+table 'SL data'
+	lineageTag: 6fd1157f-591a-4ca7-b36e-8bddfc3c26d6
+
+	measure 'Weighted Avg Service Level' = ```
+			
+			DIVIDE(
+			    SUMX(
+			        'SL data',
+			        'SL data'[Service Level] * 'SL data'[Sales weekly.Sales Quantity]
+			    ),
+			    SUM('SL data'[Sales weekly.Sales Quantity])
+			)
+			
+			```
+		formatString: 0\ %;-0\ %;0\ %
+		lineageTag: 6c9c4209-05b1-4d43-b998-a051e6d0f028
+
+	column HFB
+		dataType: string
+		lineageTag: 46d35872-2e3c-42c2-a656-d58cf92cd9e4
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: 93f087e6-2b28-42dc-9100-574e3ecee2cf
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: aabac14d-2c19-463e-bb25-495da3a3167e
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: 3991454c-c67e-43f6-8802-f33b7a810821
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 262592cd-4a1a-4802-b201-2208f3680922
+		summarizeBy: none
+		sourceColumn: Global SSD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SYW
+		dataType: string
+		lineageTag: ed8a3da3-7a85-4be0-bb1f-c0e66a91b3ba
+		summarizeBy: none
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Service Level'
+		dataType: double
+		lineageTag: 49e95b83-1f57-4252-b115-701be1d147af
+		summarizeBy: sum
+		sourceColumn: Service Level
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: ac4f3ee1-8dea-4be4-91fd-1c5004e09724
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales weekly.Sales Value '
+		dataType: double
+		lineageTag: 21e4390e-3418-42e2-8d0d-054d5fcc603e
+		summarizeBy: sum
+		sourceColumn: "Sales weekly.Sales Value "
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales weekly.Sales Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: ecdf74f0-3e92-40b2-a19e-c1bc2446833a
+		summarizeBy: sum
+		sourceColumn: Sales weekly.Sales Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: 73f16d93-3168-4550-b893-a95c21005d3e
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: 5f4d622d-32e2-4fcc-9766-e21a740581e1
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: 1e2710a9-7676-45cd-b75e-25a5023f44b6
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'SL data' = m
+		mode: import
+		source = ```
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news.xlsx"), null, true),
+				    #"SL data_Sheet" = Source{[Item="SL data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"SL data_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"Global SSD", type date}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type1", "ItemSSDSYWKey", each Text.Start([Base Item], 8) & "-" & 
+				Date.ToText([Global SSD], "yyyy-MM-dd") & "-" & 
+				Text.From([SYW])),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "ItemSSDKey", each Text.Start([Base Item], 8) & "-" & 
+				Date.ToText([Global SSD], "yyyy-MM-dd")),
+				    #"Merged Queries" = Table.NestedJoin(#"Added Custom1", {"ItemSSDSYWKey"}, #"Sales weekly", {"ItemSSDSYWKey"}, "Sales weekly", JoinKind.Inner),
+				    #"Expanded Sales weekly" = Table.ExpandTableColumn(#"Merged Queries", "Sales weekly", {"Sales Value ", "Sales Quantity"}, {"Sales weekly.Sales Value ", "Sales weekly.Sales Quantity"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Expanded Sales weekly", each ([Service Level] <> "-")),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"Service Level", type number}}),
+				    #"Added Custom2" = Table.AddColumn(#"Changed Type", "PA No", each Text.Start([PA], 4)),
+				    #"Filtered Rows1" = Table.SelectRows(#"Added Custom2", each true),
+				    #"Added Custom3" = Table.AddColumn(#"Filtered Rows1", "Base Item No", each Text.Start([Base Item],8)),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom3",{{"Base Item No", type text}})
+				in
+				    #"Changed Type2"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

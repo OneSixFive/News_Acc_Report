@@ -1,0 +1,89 @@
+table Dim_Weeks
+	lineageTag: 02ba49d6-dee9-44de-b317-132fb28bc243
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: d257f3c0-08f1-42fc-8b02-bafc0577060d
+		summarizeBy: none
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: cabc3485-dc89-4ecb-9285-0e3bedde05bb
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekNumber
+		dataType: int64
+		formatString: 0
+		lineageTag: bda2c847-73db-422c-a844-0df5480d0136
+		summarizeBy: sum
+		sourceColumn: WeekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column SYW_LY
+		dataType: int64
+		formatString: 0
+		lineageTag: ee500b18-3cdb-463d-a2c7-dbdc4aa7979d
+		summarizeBy: sum
+		sourceColumn: SYW_LY
+
+		annotation SummarizationSetBy = Automatic
+
+	column SYW_LLY
+		dataType: int64
+		formatString: 0
+		lineageTag: 7f710cda-5c28-4b7e-9c4f-ff058ebdbe7b
+		summarizeBy: sum
+		sourceColumn: SYW_LLY
+
+		annotation SummarizationSetBy = Automatic
+
+	column SYW_LLLY
+		dataType: int64
+		formatString: 0
+		lineageTag: 02578e2c-25d3-469c-a2b6-5c5885b115bf
+		summarizeBy: sum
+		sourceColumn: SYW_LLLY
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Weeks = m
+		mode: import
+		source =
+				let
+				    Source = #"Sales weekly",
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"PA"}),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Removed Columns",{"SYW"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+				    #"Inserted First Characters" = Table.AddColumn(#"Removed Duplicates", "First Characters", each Text.Start(Text.From([SYW], "en-SE"), 4), type text),
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted First Characters",{{"First Characters", "Year"}}),
+				    #"Inserted Last Characters" = Table.AddColumn(#"Renamed Columns", "Last Characters", each Text.End([Year], 2), type text),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Inserted Last Characters",{{"Last Characters", "WeekNumber"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns1",{{"WeekNumber", Int64.Type}, {"Year", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "CorrectedWeekNumber", each Number.FromText(Text.End([SYW], 2))),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"SYW", Int64.Type}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Changed Type1",{"CorrectedWeekNumber"}),
+				    #"Added Custom1" = Table.AddColumn(#"Removed Columns1", "Custom", each Number.FromText(Text.End(Text.From([SYW]), 2))),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Added Custom1",{"WeekNumber"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Columns2",{{"Custom", "WeekNumber"}}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns2",{{"WeekNumber", Int64.Type}}),
+				    #"Sorted Rows" = Table.Sort(#"Changed Type2",{{"SYW", Order.Ascending}}),
+				    #"Added Custom2" = Table.AddColumn(#"Sorted Rows", "SYW_LY", each [SYW]-100),
+				    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "SYW_LLY", each [SYW_LY]-100),
+				    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "SYW_LLLY", each [SYW_LLY]-100),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom4",{{"SYW_LY", Int64.Type}, {"SYW_LLY", Int64.Type}, {"SYW_LLLY", Int64.Type}, {"SYW", Int64.Type}})
+				in
+				    #"Changed Type3"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

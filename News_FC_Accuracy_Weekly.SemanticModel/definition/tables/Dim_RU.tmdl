@@ -1,0 +1,25 @@
+table Dim_RU
+	lineageTag: 88d9032b-8b9e-4c50-bf35-786c16950e78
+
+	column RU
+		dataType: string
+		lineageTag: d28d49cb-526f-4196-9f37-b97d3d50dc07
+		summarizeBy: none
+		sourceColumn: RU
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_RU = m
+		mode: import
+		source =
+				let
+				    Source = RU_SL,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"RU"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

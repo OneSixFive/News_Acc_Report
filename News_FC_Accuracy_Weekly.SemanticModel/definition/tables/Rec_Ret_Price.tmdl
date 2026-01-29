@@ -1,0 +1,87 @@
+table Rec_Ret_Price
+	lineageTag: 47c04605-5e03-4cd3-9ebd-ba893806264a
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: ffa18010-896a-433c-b59d-75e16173abe0
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Recommended Price (incl. VAT)'
+		dataType: double
+		lineageTag: a3d39825-4b2a-4dfa-98c9-ef3cdb061794
+		summarizeBy: sum
+		sourceColumn: Recommended Price (incl. VAT)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Retail Sales Price Euro (incl. VAT)'
+		dataType: double
+		lineageTag: fa22d1f3-a784-422e-a167-96fd7bfd2b40
+		summarizeBy: sum
+		sourceColumn: Retail Sales Price Euro (incl. VAT)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Value EUR YW 202436-> 202506'
+		dataType: double
+		lineageTag: 26fd1292-a926-4e98-be3c-44e7fd3e1498
+		summarizeBy: sum
+		sourceColumn: Sales Value EUR YW 202436-> 202506
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Value EUR YW 202336-> 202435'
+		dataType: double
+		lineageTag: ee1c5922-cece-4144-8aa4-228fd2090118
+		summarizeBy: sum
+		sourceColumn: Sales Value EUR YW 202336-> 202435
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Base item no'
+		dataType: string
+		lineageTag: 8c39afcb-1ec1-4c16-9c51-b931c6b37b1c
+		summarizeBy: none
+		sourceColumn: Base item no
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Check simple'
+		dataType: string
+		lineageTag: 874c22ca-af6f-4dc5-a4f1-a4d83ed75d8e
+		summarizeBy: none
+		sourceColumn: Check simple
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Rec_Ret_Price = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\General performance\data\Top articles.xlsx"), null, true),
+				    Rec_Ret_Price_Sheet = Source{[Item="Rec_Ret_Price",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Rec_Ret_Price_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Promoted Headers",{{"Recommended Price (incl. VAT)", type text}, {"Sales Value EUR YW 202436-> 202506", type number}, {"Sales Value EUR YW 202336-> 202435", type number}, {"Retail Sales Price Euro (incl. VAT)", type number}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type1","-","0",Replacer.ReplaceText,{"Recommended Price (incl. VAT)"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Replaced Value",{{"Recommended Price (incl. VAT)", type number}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type2", "Base item no", each Text.Start([Base Item],8)),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Base item no", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Check"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

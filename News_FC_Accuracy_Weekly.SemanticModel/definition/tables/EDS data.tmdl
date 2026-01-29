@@ -1,0 +1,219 @@
+table 'EDS data'
+	lineageTag: d6dc60bd-3e73-484c-9717-1927d72b385e
+
+	measure 'Total EDS Sales Quantity' = ```
+			
+			SUM('EDS data'[Sales Quantity])
+			
+			```
+		formatString: 0
+		lineageTag: d7b0725a-0f75-4736-9b23-6842427d5440
+
+	measure LLLY_Sales = ```
+			
+			            CALCULATE(
+			                [Total EDS Sales Quantity],
+			                TREATAS(VALUES('Dim_Weeks'[SYW_LLLY]), 'Dim_Weeks'[SYW])
+			            )
+			```
+		formatString: 0
+		lineageTag: 461e36ce-2a5c-4677-9980-26cc131b46c2
+
+	measure LLY_Sales = ```
+			
+			            CALCULATE(
+			                [Total EDS Sales Quantity],
+			                TREATAS(VALUES('Dim_Weeks'[SYW_LLY]), 'Dim_Weeks'[SYW])
+			            )
+			```
+		formatString: 0
+		lineageTag: abf4bfcd-c536-4142-ac91-f78892f9d9fa
+
+	measure 'EDS Sales Quantity' = ```
+			
+			SUMX(
+			    VALUES(Dim_BaseItem_new[Base Item]),
+			    MAX(
+			        [LLLY_Sales],
+			        MAX( [LLY_Sales], [LY_Sales] )
+			    )
+			)
+			
+			```
+		formatString: #,0
+		lineageTag: b4d1066e-2be8-43c3-a92e-a8aeb7ed04e8
+
+	measure LY_Sales =
+			
+			CALCULATE(
+			    [Total EDS Sales Quantity],
+			    TREATAS(
+			        VALUES('Dim_Weeks'[SYW_LY]),
+			        'Dim_Weeks'[SYW]
+			    )
+			)
+		formatString: 0
+		lineageTag: 5a182434-02bb-4f18-96e1-cdfd94756276
+
+	measure 'Net News' = ```
+			
+			DIVIDE(
+			    'Sales weekly'[Total Sales Quantity],      -- Numerator measure
+			    'EDS data'[EDS Sales Quantity],         -- Denominator measure
+			    0                             -- Optional: what to return if denominator is 0
+			)
+			
+			```
+		formatString: 0\ %;-0\ %;0\ %
+		lineageTag: fdfd37dd-4728-414e-b8b7-ce8cf0f94ec2
+
+	measure 'EDS Sales Quantity 2' =
+			
+			SUMX(
+			    VALUES('EDS data'[Base Item]),
+			    MAX(
+			        [LLLY_Sales],
+			        MAX( [LLY_Sales], [LY_Sales] )
+			    )
+			)
+		formatString: 0
+		lineageTag: b649be06-84a6-4f63-8fec-705c1b96594b
+
+	column HFB
+		dataType: string
+		lineageTag: cb051500-6139-4488-bfd5-22efe37a9a39
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: 1812da2b-e63e-4d32-a3e3-55bf4b8e8c03
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: f67b1a44-494b-4162-b34e-f0c6bb7614ed
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: c122fffe-8fad-4989-8cbd-773ec94c7f0e
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global EDS'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: cd04445c-deaa-4c86-9e25-b546308afe74
+		summarizeBy: none
+		sourceColumn: Global EDS
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: d70e95b4-44fc-40ed-ae57-bb3da07452d3
+		summarizeBy: none
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Value '
+		dataType: double
+		lineageTag: 56ee475a-3857-48dc-9998-cc4d5982f5d8
+		summarizeBy: sum
+		sourceColumn: "Sales Value "
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: bb7e11a9-2529-4980-a8ce-b34a31bd82af
+		summarizeBy: sum
+		sourceColumn: Sales Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global EDS Text'
+		dataType: string
+		lineageTag: a3b548f8-f09f-40f4-aef0-016984f62d5e
+		summarizeBy: none
+		sourceColumn: Global EDS Text
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: a11e6d42-a3de-4e6e-ac8e-4c190e61bed1
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: 96275a2a-980e-4a27-9d15-99a7c870b9d1
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: 9517a855-88ab-4a95-83ac-9077245dbf61
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: 4150f38e-1e62-4f80-8881-736d79cc4a22
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'EDS data' = m
+		mode: import
+		source = ```
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news.xlsx"), null, true),
+				    #"EDS data_Sheet" = Source{[Item="EDS data",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(#"EDS data_Sheet", [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"HFB", type text}, {"PA", type text}, {"Family Name", type text}, {"Base Item", type text}, {"Global EDS", type date}, {"SYW", Int64.Type}, {"Sales Value ", type number}, {"Sales Quantity", Int64.Type}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type", "Global EDS Text", each Text.From([Global EDS])),
+				    #"Added Custom" = Table.AddColumn(#"Added Custom1", "PA No", each Text.Start([PA], 4)),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom", "ItemSSDKey", each Text.Start([Base Item], 8) & "-" & Date.ToText([Global EDS], "yyyy-MM-dd")),
+				    #"Filtered Rows" = Table.SelectRows(#"Added Custom2", each true),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each ([Base Item] <> null)),
+				    #"Added Custom3" = Table.AddColumn(#"Filtered Rows1", "Base Item No", each Text.Start([Base Item],8)),
+				    #"Filtered Rows2" = Table.SelectRows(#"Added Custom3", each [Base Item] <> null and [Base Item] <> ""),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Filtered Rows2",{{"Base Item No", type text}}),
+				    #"Added Custom4" = Table.AddColumn(#"Changed Type1", "ItemSSDSYWKey", each Text.Start([Base Item], 8) & "-" & 
+				Date.ToText([Global EDS], "yyyy-MM-dd") & "-" & 
+				Text.From([SYW]))
+				in
+				    #"Added Custom4"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

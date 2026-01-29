@@ -1,0 +1,383 @@
+table Ratings
+	lineageTag: 49d18c5f-f188-49aa-a3bf-6a64d54e3543
+
+	measure NearestRating = ```
+			
+			VAR ThisSYW =
+			    SELECTEDVALUE( Dim_Weeks[SYW] )
+			VAR ThisItem =
+			    SELECTEDVALUE( Dim_BaseItem[Base Item] )
+			VAR ThisCurrentRating =
+			    SELECTEDVALUE( 'Ratings'[Overall rating] )
+			
+			RETURN
+			IF(
+			    -- 1) The current row has a valid rating?
+			    NOT ISBLANK( ThisCurrentRating )
+			        && ThisCurrentRating <> 0
+			        && ThisCurrentRating <> 6,
+			    -- If yes, just return it
+			    ThisCurrentRating,
+			
+			    -- 2) ELSE find the row with the minimal distance in SYW
+			    CALCULATE(
+			        MAX( 'Ratings'[Overall rating] ),
+			        TOPN(
+			            1,
+			            FILTER(
+			                ALL( 'Ratings' ),
+			                   'Ratings'[Base Item] = ThisItem
+			                && 'Ratings'[Overall rating] <> 0
+			                && 'Ratings'[Overall rating] <> 6
+			                && NOT ISBLANK( 'Ratings'[Overall rating] )
+			            ),
+			            ABS( 'Ratings'[SYW] - ThisSYW ),
+			            ASC,   -- sort by the distance to the row
+			            'Ratings'[SYW],
+			            ASC    -- tiebreak: choose smaller SYW if distance is equal
+			        )
+			    )
+			)
+			
+			
+			```
+		lineageTag: 5c12703f-b54f-402b-81bf-647e54ddc9dc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Weighted Avg Rating (Nearest)' = ```
+			
+			DIVIDE(
+			    SUMX(
+			        CROSSJOIN(
+			            VALUES( Dim_Weeks[SYW] ),
+			            VALUES( Dim_BaseItem[Base Item] )
+			        ),
+			        -- For each (SYW, Item) pair, multiply the 
+			        -- carried-forward rating by that pair's sales
+			        VAR LocalQty =
+			            CALCULATE(
+			                SUM( 'Ratings'[Sales weekly.Sales Quantity] )
+			            )
+			        RETURN
+			            [NearestRating] * LocalQty
+			    ),
+			    SUM( 'Ratings'[Sales weekly.Sales Quantity] )
+			)
+			
+			```
+		lineageTag: ef6424f3-cb8e-42c6-a0a2-540aa00f7aff
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure AvgNearestRating_Last16_Fixed = ```
+			
+			VAR -- 1) Identify the user's maximum selected SYW
+			    LatestSelectedSYW =
+			    CALCULATE(
+			        MAX( Dim_Weeks[SYW] ),
+			        ALLSELECTED( Dim_Weeks )
+			    )
+			    /*
+			       This only uses the user’s selection to figure out
+			       the numeric code of the "max" (latest) week they picked.
+			       That’s the only date-based filter we keep.
+			    */
+			
+			VAR -- 2) From the entire weeks table, pick the 16 prior weeks up to LatestSelectedSYW
+			    Last16WeeksSet =
+			    TOPN(
+			        16,
+			        FILTER(
+			            ALL( Dim_Weeks ),     -- <== we remove date filters here
+			            Dim_Weeks[SYW] <= LatestSelectedSYW
+			        ),
+			        Dim_Weeks[SYW],
+			        DESC
+			    )
+			
+			RETURN
+			-- 3) Average your existing [NearestRating] measure over those 16 weeks
+			AVERAGEX(
+			    Last16WeeksSet,
+			    [NearestRating]
+			)
+			
+			
+			```
+		lineageTag: 3aaf5774-0f74-462c-833e-88ead6aaf2a2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Rating_WeightedAvg_16Weeks = ```
+			
+			VAR -- 1) Identify the user’s maximum selected SYW
+			    LatestSelectedSYW =
+			    CALCULATE(
+			        MAX( Dim_Weeks[SYW] ),
+			        ALLSELECTED( Dim_Weeks )
+			    )
+			
+			VAR -- 2) From the entire Dim_Weeks, pick 16 weeks <= that SYW
+			    Last16Weeks =
+			    TOPN(
+			        16,
+			        FILTER(
+			            ALL( Dim_Weeks ),  -- remove row-level filters on weeks
+			            Dim_Weeks[SYW] <= LatestSelectedSYW
+			        ),
+			        Dim_Weeks[SYW],
+			        DESC
+			    )
+			
+			VAR -- 3) Add columns for the Nominator and Denominator
+			    TableWithNomDen =
+			    ADDCOLUMNS(
+			        Last16Weeks,
+			        "WeekNominatorSkipping6",
+			            VAR ThisWeek = Dim_Weeks[SYW]
+			            RETURN
+			                CALCULATE(
+			                    SUMX(
+			                        'Ratings',
+			                        'Ratings'[Overall rating] 
+			                            * 'Ratings'[Sales weekly.Sales Quantity]
+			                    ),
+			                    KEEPFILTERS( TREATAS( { ThisWeek }, Dim_Weeks[SYW] ) ),
+			                    'Ratings'[Overall rating] <> 6
+			                ),
+			        "WeekDenominatorSkipping6",
+			            VAR ThisWeek = Dim_Weeks[SYW]
+			            RETURN
+			                CALCULATE(
+			                    SUM( 'Ratings'[Sales weekly.Sales Quantity] ),
+			                    KEEPFILTERS( TREATAS( { ThisWeek }, Dim_Weeks[SYW] ) ),
+			                    'Ratings'[Overall rating] <> 6
+			                )
+			    )
+			
+			VAR Nominator =
+			    SUMX(
+			        TableWithNomDen,
+			        [WeekNominatorSkipping6]
+			    )
+			
+			VAR Denominator =
+			    SUMX(
+			        TableWithNomDen,
+			        [WeekDenominatorSkipping6]
+			    )
+			
+			RETURN
+			DIVIDE( Nominator, Denominator )
+			
+			
+			```
+		formatString: #,0.0
+		lineageTag: 19ec00cd-eea1-4db3-a8c6-fdfac8cbd230
+
+	measure Debug_16Weeks_NomDen_NoSix = ```
+			
+			VAR -- 1) Identify the user’s maximum selected SYW
+			    LatestSelectedSYW =
+			    CALCULATE(
+			        MAX( Dim_Weeks[SYW] ),
+			        ALLSELECTED( Dim_Weeks )
+			    )
+			/*
+			    We only use the user’s selection to find the "latest" week code.
+			    After that, we ignore row-level week filters so we can get 16 total weeks.
+			*/
+			
+			VAR -- 2) From the entire Dim_Weeks, pick 16 weeks <= that SYW
+			    Last16Weeks =
+			    TOPN(
+			        16,
+			        FILTER(
+			            ALL( Dim_Weeks ),  -- remove row-level filters on weeks
+			            Dim_Weeks[SYW] <= LatestSelectedSYW
+			        ),
+			        Dim_Weeks[SYW],
+			        DESC
+			    )
+			
+			VAR -- 3) Add columns for the Nominator and Denominator
+			    TableWithNomDen =
+			    ADDCOLUMNS(
+			        Last16Weeks,
+			        "WeekNominatorSkipping6",
+			            VAR ThisWeek = Dim_Weeks[SYW]
+			            RETURN
+			                CALCULATE(
+			                    SUMX(
+			                        'Ratings',
+			                        'Ratings'[Overall rating] * 'Ratings'[Sales weekly.Sales Quantity]
+			                    ),
+			                    KEEPFILTERS( TREATAS( { ThisWeek }, Dim_Weeks[SYW] ) ),
+			                    'Ratings'[Overall rating] <> 6
+			                ),
+			        "WeekDenominatorSkipping6",
+			            VAR ThisWeek = Dim_Weeks[SYW]
+			            RETURN
+			                CALCULATE(
+			                    SUM( 'Ratings'[Sales weekly.Sales Quantity] ),
+			                    KEEPFILTERS( TREATAS( { ThisWeek }, Dim_Weeks[SYW] ) ),
+			                    'Ratings'[Overall rating] <> 6
+			                )
+			    )
+			/*
+			    - For each of those weeks, "WeekNominatorSkipping6" sums (rating * qty),
+			      excluding rating=6.
+			    - "WeekDenominatorSkipping6" sums just qty, also excluding rating=6.
+			    - We respect whatever other filters are in place (e.g., Items).
+			*/
+			
+			RETURN
+			-- 4) Concatenate each of the 16 weeks, showing nom & den
+			CONCATENATEX(
+			    TableWithNomDen,
+			    Dim_Weeks[SYW]
+			        & " => N="
+			        & FORMAT( [WeekNominatorSkipping6], "#,##0.##" )
+			        & ", D="
+			        & FORMAT( [WeekDenominatorSkipping6], "#,##0.##" ),
+			    " | ",
+			    Dim_Weeks[SYW],
+			    DESC
+			)
+			/*
+			    Produces a single text string like:
+			    "202448 => N=4567.89, D=123 | 202447 => N=12.5, D=8 | ..."
+			    in descending order by week code.
+			*/
+			
+			
+			```
+		lineageTag: 02fd9e0f-494a-4a68-ad99-8deeb8f45fa5
+
+	column HFB
+		dataType: string
+		lineageTag: 10947d29-f752-4252-be31-00622a8e2226
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: 3ade9974-4244-46d8-98ee-65ed15c13cc4
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 399105b9-f93a-44fc-9387-16155f6a0d5e
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: e0634fa6-3dd9-4c1a-91e8-b458d7c95e27
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: af288e85-cc98-43d3-846a-7a794bb9497b
+		summarizeBy: sum
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f0ff151b-3c4f-4bed-b451-185fcc17f108
+		summarizeBy: none
+		sourceColumn: Global SSD
+
+		variation Variation
+			isDefault
+			relationship: 26005914-125b-4ca1-a196-e740b1d2a266
+			defaultHierarchy: LocalDateTable_73346577-8a4b-4379-930a-35ed76ee5da1.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Overall rating'
+		dataType: double
+		lineageTag: 0ee1501a-e326-4859-b2f8-41a6f82c9859
+		summarizeBy: sum
+		sourceColumn: Overall rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: b2416b9f-ffbd-42ae-ac48-34a26c3a158d
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: 5331df81-c5da-41e4-9188-cc1ae1c29fec
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: f27359b0-d71a-4d29-973b-d6e2ce96b35c
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales weekly.Sales Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 716a22fd-f1fa-4d6f-9fe8-2b667ec21b62
+		summarizeBy: sum
+		sourceColumn: Sales weekly.Sales Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ratings = m
+		mode: import
+		source = ```
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news.xlsx"), null, true),
+				    Ratings_Sheet = Source{[Item="Ratings",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Ratings_Sheet, [PromoteAllScalars=true]),
+				    #"Replaced Value" = Table.ReplaceValue(#"Promoted Headers","-",6,Replacer.ReplaceValue,{"Overall rating"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Replaced Value",{{"HFB", type text}, {"PA", type text}, {"Family Name", type text}, {"Base Item", type text}, {"SYW", Int64.Type}, {"Sale Start Date Global", type date}, {"Overall rating", type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Sale Start Date Global", "Global SSD"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "ItemSSDSYWKey", each Text.Start([Base Item], 8) & "-" & 
+				Date.ToText([Global SSD], "yyyy-MM-dd") & "-" & 
+				Text.From([SYW])),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "ItemSSDKey", each Text.Start([Base Item], 8) & "-" & 
+				Date.ToText([Global SSD], "yyyy-MM-dd")),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "PA No", each Text.Start([PA], 4)),
+				    #"Merged Queries" = Table.NestedJoin(#"Added Custom2", {"ItemSSDSYWKey"}, #"Sales weekly", {"ItemSSDSYWKey"}, "Sales weekly", JoinKind.Inner),
+				    #"Expanded Sales weekly" = Table.ExpandTableColumn(#"Merged Queries", "Sales weekly", {"Sales Quantity"}, {"Sales weekly.Sales Quantity"})
+				in
+				    #"Expanded Sales weekly"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

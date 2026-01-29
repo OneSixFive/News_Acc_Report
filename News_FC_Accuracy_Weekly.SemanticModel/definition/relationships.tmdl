@@ -1,0 +1,171 @@
+relationship AutoDetected_37c709c5-96a6-4bb5-a7da-e629bb0b2e1c
+	fromColumn: 'Sales weekly'.SYW
+	toColumn: Dim_Weeks.SYW
+
+relationship AutoDetected_2a1332fe-3163-497c-829f-f8475f9a2e80
+	fromColumn: 'SFO Combo'.SYW
+	toColumn: Dim_Weeks.SYW
+
+relationship AutoDetected_5ca79169-5b67-4254-9f77-e7db7c732183
+	fromColumn: 'EDS data'.SYW
+	toColumn: Dim_Weeks.SYW
+
+relationship 4b669434-7007-4414-baf4-d446ed141b5a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'SFO FY23'.'Global SSD'
+	toColumn: LocalDateTable_87f8d558-b753-48dc-8900-b5e2c9d29fbe.Date
+
+relationship 21ea72ff-b383-4803-b766-75c913ce8ab4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'SFO FY24'.'Global SSD'
+	toColumn: LocalDateTable_2e4cb1fa-2485-4e8d-a697-ce536ab7b291.Date
+
+relationship 3215ee17-2081-4adb-977e-c67267d6e12f
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'SFO FY25'.'Global SSD'
+	toColumn: LocalDateTable_7130537a-8b3a-4eb7-a7fe-807ac2df706c.Date
+
+relationship ff5af142-c5a7-4942-adf3-63beebe24117
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Date.Dim_Date
+	toColumn: LocalDateTable_26092dd8-9391-44e6-a0f8-35c5fd2c9532.Date
+
+relationship 9383b4ba-0306-9311-45fb-8e46862b40ba
+	fromColumn: 'SL data'.SYW
+	toColumn: Dim_Weeks.SYW
+
+relationship 40cc89a8-c800-069f-4943-171ec6bcbf9a
+	fromColumn: 'SFO Combo'.RampKey
+	toColumn: Ramp.RampKey
+
+relationship e9b88a14-05e0-4f42-b634-827151806518
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Sort table'.'Global SSD'
+	toColumn: LocalDateTable_23cb5e57-7bbc-42da-8b69-8a3264abe34a.Date
+
+relationship cb64aa0d-fa5d-42da-a210-b8189949b463
+	joinOnDateBehavior: datePartOnly
+	fromColumn: 'Sort table'.'Global EDS'
+	toColumn: LocalDateTable_9284a9a9-6459-4e21-9b65-ba8249534bd1.Date
+
+relationship fcded5d5-0208-feee-8c16-95a61f49d576
+	fromColumn: RU_SFO.SYW
+	toColumn: Dim_Weeks.SYW
+
+relationship 5d837318-4a58-4568-bb1a-66763c3764bf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_RU_SSD.'RU SSD'
+	toColumn: LocalDateTable_1610da51-c4a6-40bd-b39a-78e210adc46b.Date
+
+relationship ade7e87b-f551-2360-2493-163aca769566
+	fromColumn: RU_SFO.'RU SSD'
+	toColumn: Dim_RU_SSD.'RU SSD'
+
+relationship b7363106-005c-3539-f0a5-a11cef9912f2
+	fromColumn: RU_SL.'RU SSD'
+	toColumn: Dim_RU_SSD.'RU SSD'
+
+relationship AutoDetected_dd8fde2b-447a-4121-bd4d-db8e86a5448d
+	fromColumn: RU_SFO.RU
+	toColumn: Dim_RU.RU
+
+relationship AutoDetected_af0ce489-42cf-4f70-b087-deaeea02698c
+	fromColumn: RU_SL.RU
+	toColumn: Dim_RU.RU
+
+relationship c8237940-d99e-e457-7f8f-fac9ed88052d
+	fromColumn: RU_Sales.'Year Week'
+	toColumn: Dim_Weeks.SYW
+
+relationship c4be8ba3-d5f0-cc8a-045b-c85b05c8713d
+	fromColumn: RU_Sales.'Sale Start Date'
+	toColumn: Dim_RU_SSD.'RU SSD'
+
+relationship a5739aab-11ae-7eea-065a-5ef7e9e2cf48
+	fromColumn: RU_Sales.'Retail Unit Code'
+	toColumn: Dim_RU.RU
+
+relationship 5fe5817f-dde8-4e91-af33-b5de110ab853
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Ratings_PBI.'Sale Start Date Global'
+	toColumn: LocalDateTable_d44a27b2-2508-4b22-9ebf-3146b77510fe.Date
+
+relationship 0e6f3b00-46ee-878e-c462-ff4f1b9bfc78
+	fromColumn: Ratings_PBI_Calc.SYW
+	toColumn: Dim_Weeks.SYW
+
+relationship 26005914-125b-4ca1-a196-e740b1d2a266
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Ratings.'Global SSD'
+	toColumn: LocalDateTable_73346577-8a4b-4379-930a-35ed76ee5da1.Date
+
+relationship c737b963-0f16-f552-d26a-0ea8209b0ab8
+	fromColumn: RU_SL.SYW
+	toColumn: Dim_Weeks.SYW
+
+relationship 5fccea25-7997-343a-2e3b-1657e7f8f46f
+	fromColumn: Rec_Ret_Price.'Base item no'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship d55d5251-9cd1-0e1e-c2f9-4feb9f7cf457
+	fromColumn: RU_Sales.'Base item no'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship a8d5abc6-ebaf-a1fe-94a3-4470d0004536
+	fromColumn: RU_SFO.'Base item no'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship 903f16d6-ab3d-c420-68bc-4c17d7713f6d
+	fromColumn: RU_SL.'Base item no'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship d97a2f43-b5a1-487a-b01c-96a29df98b17
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_ItemSSD.'Global SSD'
+	toColumn: LocalDateTable_c50371a4-b4b5-418b-b0cd-96f3c521a845.Date
+
+relationship 3b96d216-6425-c634-985d-686731e23219
+	fromColumn: 'EDS data'.'Base Item No'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship 5c3595cf-3920-4c1d-e047-a1ed56aa8de7
+	fromColumn: 'EDS data'.'Global EDS'
+	toColumn: Dim_Date.Dim_Date
+
+relationship 0f1cbf45-a857-40cb-9353-5dffa43e91ac
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_ItemSSDSYW.'Global SSD'
+	toColumn: LocalDateTable_fb5edbe0-3942-417f-8f6e-ca6462651678.Date
+
+relationship 8c3fda6b-4ccf-f6ec-9027-05cabbb15aeb
+	fromColumn: 'SFO Combo'.'Base Item No'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship 23d94556-bd97-4200-30a0-346eecfa4ce1
+	fromColumn: 'Sales weekly'.'Base Item No'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship a09aee97-2231-dbd2-eda6-951963bae764
+	fromColumn: 'SL data'.'Base Item No'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship 1587b206-2d75-e03b-7f08-216ba4f0cba7
+	fromColumn: Ratings_PBI_Calc.'Base Item No'
+	toColumn: Dim_BaseItem_new.'Base Item No'
+
+relationship 89a4e145-07db-53c5-0130-f1a0560e9cfc
+	fromColumn: 'SFO Combo'.'Global SSD'
+	toColumn: Dim_Date.Dim_Date
+
+relationship c7413a45-f4eb-63e1-9efc-329ce8ce4ea6
+	fromColumn: 'Sales weekly'.'Global SSD'
+	toColumn: Dim_Date.Dim_Date
+
+relationship b4560b4e-995b-dcbd-73fd-b93c81bb1508
+	fromColumn: 'SL data'.'Global SSD'
+	toColumn: Dim_Date.Dim_Date
+
+relationship 00f0dff9-cad6-f3e3-369b-3e49a03e905f
+	fromColumn: Ratings_PBI_Calc.'Global SSD'
+	toColumn: Dim_Date.Dim_Date
+

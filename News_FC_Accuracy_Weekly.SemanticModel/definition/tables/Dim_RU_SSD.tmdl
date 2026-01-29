@@ -1,0 +1,35 @@
+table Dim_RU_SSD
+	lineageTag: 6fc6954e-651a-4316-a319-8d3853b4e880
+
+	column 'RU SSD'
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 4ac41f2d-1ecf-405b-b512-d573688cfdec
+		summarizeBy: none
+		sourceColumn: RU SSD
+
+		variation Variation
+			isDefault
+			relationship: 5d837318-4a58-4568-bb1a-66763c3764bf
+			defaultHierarchy: LocalDateTable_1610da51-c4a6-40bd-b39a-78e210adc46b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition Dim_RU_SSD = m
+		mode: import
+		source =
+				let
+				    Source = RU_SL,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"RU SSD"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

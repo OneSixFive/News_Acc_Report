@@ -1,0 +1,125 @@
+table Dim_ItemSSDSYW
+	lineageTag: 935aadab-a4d5-489e-8075-80a754209541
+
+	column HFB
+		dataType: string
+		lineageTag: f8f89779-22db-46f9-9d38-d6a3fb9b91da
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: 331e0bff-401e-4fc3-8d68-4656e9b65dce
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: b4c6a82c-53e4-4a06-b14c-1c3f43b0c129
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: 4080df36-3430-48a2-9ec0-2e98cca6d66c
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 442eb28c-4633-4974-89c9-aef251e62e3d
+		summarizeBy: none
+		sourceColumn: Global SSD
+
+		variation Variation
+			isDefault
+			relationship: 0f1cbf45-a857-40cb-9353-5dffa43e91ac
+			defaultHierarchy: LocalDateTable_fb5edbe0-3942-417f-8f6e-ca6462651678.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: 070024ed-0731-4586-bdd2-86533d7276fa
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: cbf5e456-8b9e-4ebd-953a-8a55e4a474a5
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: 7d9e88ab-d4d8-408a-a71c-8bf0516b19f3
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: 6e05c79b-f6db-4749-9872-fe484b3b710d
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Value '
+		dataType: double
+		lineageTag: 77ea8ccd-b4ee-4a82-9928-7d0bd90c7ecd
+		summarizeBy: sum
+		sourceColumn: "Sales Value "
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8daf9455-a178-4932-be4d-3166ccc91cd4
+		summarizeBy: sum
+		sourceColumn: Sales Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD Text'
+		dataType: string
+		lineageTag: 0e516bf9-f70b-4f60-ad92-f71dbcb8091c
+		summarizeBy: none
+		sourceColumn: Global SSD Text
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_ItemSSDSYW = m
+		mode: import
+		source =
+				let
+				    Source = #"Sales weekly",
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"SYW"}),
+				    #"Sorted Rows" = Table.Sort(#"Removed Columns",{{"ItemSSDSYWKey", Order.Ascending}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Sorted Rows", {"ItemSSDSYWKey"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

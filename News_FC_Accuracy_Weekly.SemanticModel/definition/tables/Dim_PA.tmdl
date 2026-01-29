@@ -1,0 +1,23 @@
+table Dim_PA
+	lineageTag: 46d0fb42-c6e8-4eb0-af61-7ef153770e0e
+
+	column PA
+		lineageTag: 8d7b27ee-4430-4f90-8148-41a6e078fd6c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Sales weekly[PA]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No' = LEFT('Dim_PA'[PA], 4)
+		lineageTag: 3874254d-45c6-4006-a469-1e6160c37020
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_PA = calculated
+		mode: import
+		source = DISTINCT('Sales weekly'[PA])
+
+	annotation PBI_Id = 8c6e7d86600e4efd8fd2c71ed4cadc93
+

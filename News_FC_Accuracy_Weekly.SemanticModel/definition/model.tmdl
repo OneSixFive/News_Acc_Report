@@ -1,0 +1,55 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-SE
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Dim_BaseItem_new","Sales weekly","SFO Combo","EDS data","Dim_Weeks","Dim_ItemSSD","Dim_ItemSSDSYW","SFO FY23","SFO FY24","SFO FY25","SL data","Ramp","Sort table","Rec_Ret_Price","Ratings","RU_SFO","RU_SL","Dim_RU_SSD","Dim_RU","RU_Sales","Ratings_PBI","Ratings_PBI_Calc"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table 'Sales weekly'
+ref table DateTableTemplate_dd6c1bfd-1249-4161-bf8b-2de201df2ffa
+ref table 'SFO Combo'
+ref table Dim_Weeks
+ref table Dim_ItemSSD
+ref table 'EDS data'
+ref table Dim_Date
+ref table Dim_Family
+ref table Dim_PA
+ref table Dim_BaseItem
+ref table 'SFO FY23'
+ref table LocalDateTable_87f8d558-b753-48dc-8900-b5e2c9d29fbe
+ref table 'SFO FY24'
+ref table LocalDateTable_2e4cb1fa-2485-4e8d-a697-ce536ab7b291
+ref table 'SFO FY25'
+ref table LocalDateTable_7130537a-8b3a-4eb7-a7fe-807ac2df706c
+ref table LocalDateTable_26092dd8-9391-44e6-a0f8-35c5fd2c9532
+ref table 'SL data'
+ref table Dim_ItemSSDSYW
+ref table Ramp
+ref table 'Sort table'
+ref table LocalDateTable_23cb5e57-7bbc-42da-8b69-8a3264abe34a
+ref table LocalDateTable_9284a9a9-6459-4e21-9b65-ba8249534bd1
+ref table Rec_Ret_Price
+ref table Ratings
+ref table RU_SFO
+ref table RU_SL
+ref table Dim_RU_SSD
+ref table LocalDateTable_1610da51-c4a6-40bd-b39a-78e210adc46b
+ref table Dim_RU
+ref table RU_Sales
+ref table Ratings_PBI
+ref table LocalDateTable_d44a27b2-2508-4b22-9ebf-3146b77510fe
+ref table Ratings_PBI_Calc
+ref table LocalDateTable_73346577-8a4b-4379-930a-35ed76ee5da1
+ref table Dim_BaseItem_new
+ref table LocalDateTable_c50371a4-b4b5-418b-b0cd-96f3c521a845
+ref table LocalDateTable_fb5edbe0-3942-417f-8f6e-ca6462651678
+
+ref cultureInfo en-US
+

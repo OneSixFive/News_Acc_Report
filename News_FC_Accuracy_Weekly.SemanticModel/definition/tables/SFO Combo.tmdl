@@ -1,0 +1,507 @@
+table 'SFO Combo'
+	lineageTag: 2a76b452-5ae8-4747-8711-0b7b0d7861f9
+
+	measure 'Sales QTY for Accuracy' = ```
+			
+			IF(
+			    NOT ISBLANK([Selected Frozen Forecast Total]),
+			    SUM('Sales weekly'[Sales Quantity]),
+			    BLANK()
+			)
+			
+			
+			```
+		formatString: #,0
+		lineageTag: a30f6906-e9ac-4a30-b2c2-b0f126acddb6
+
+	measure 'Sales QTY for Accuracy Total' = ```
+			
+			SUMX(
+			    VALUES('Dim_ItemSSD'[ItemSSDKey]),
+			    CALCULATE(SUMX(VALUES('Dim_Weeks'[SYW]), [Sales QTY for Accuracy]))
+			)
+			
+			```
+		formatString: #,0
+		lineageTag: 53435eee-6024-4d2d-94ad-1d832d5ed48d
+
+	measure Accuracy = ```
+			
+			IF(
+			    [Selected Frozen Forecast Total] <> 0,
+			    FORMAT(DIVIDE([Sales QTY for Accuracy], [Selected Frozen Forecast Total]), "0%")
+			)
+			
+			
+			```
+		lineageTag: c7217322-6ac3-41ba-a474-326629c8c3b6
+
+	measure 'Weighted Avg Active stores %' = ```
+			
+			VAR calc = 
+			    DIVIDE(
+			        SUMX(
+			            FILTER(
+			                'SFO Combo',
+			                'SFO Combo'[Active Store %] <> 0
+			            ),
+			            'SFO Combo'[Active Store %] * 'SFO Combo'[Selected Frozen Forecast Total]
+			        ),
+			        SUMX(
+			            FILTER(
+			                'SFO Combo',
+			                'SFO Combo'[Active Store %] <> 0
+			            ),
+			            'SFO Combo'[Selected Frozen Forecast Total]
+			        )
+			    )
+			RETURN
+			    IF(calc = 0, BLANK(), calc)
+			
+			```
+		formatString: 0\ %;-0\ %;0\ %
+		lineageTag: f55d4fd4-76c0-4c5c-8172-f01b7a721073
+
+	measure 'Sales EUR for Accuracy' =
+			
+			IF(
+			    NOT ISBLANK([Selected Frozen Forecast Total]),
+			    SUM('Sales weekly'[Sales Value ]),
+			    BLANK()
+			)
+		lineageTag: 1f3902bd-2eaf-495c-ad1c-9b51488cf534
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales EUR for Accuracy Total' =
+			
+			SUMX(
+			    VALUES('Dim_ItemSSD'[ItemSSDKey]),
+			    CALCULATE(SUMX(VALUES('Dim_Weeks'[SYW]), [Sales EUR for Accuracy]))
+			)
+		formatString: #,0
+		lineageTag: f7c96b90-3347-4949-b927-795ae9e2b6bd
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Accuracy EUR' =
+			
+			IF(
+			    [Selected Frozen Forecast Total] <> 0,
+			    FORMAT(DIVIDE([Sales QTY for Accuracy Total], [Selected Frozen Forecast Total]), "0%")
+			)
+		lineageTag: cfb3969f-8e27-4e0b-a942-84a608a33a4c
+
+	measure '_Gate Bits' = ```
+			
+			VAR CurSYW   = COALESCE( SELECTEDVALUE('Dim_Weeks'[SYW]), SELECTEDVALUE('SFO Combo'[SYW]) )
+			VAR CurYear  = CALCULATE( MAX('Dim_Weeks'[Year]),       TREATAS({CurSYW}, 'Dim_Weeks'[SYW]) )
+			VAR CurWeek  = CALCULATE( MAX('Dim_Weeks'[WeekNumber]), TREATAS({CurSYW}, 'Dim_Weeks'[SYW]) )
+			VAR SSDDate  = SELECTEDVALUE('Dim_ItemSSD'[Global SSD])
+			VAR PCDYear  = YEAR(SSDDate)
+			VAR PCDMonth = MONTH(SSDDate)
+			VAR MaxRampW = CALCULATE( MAX('Ramp'[WeekNumber]), FILTER(ALL('Ramp'), 'Ramp'[Month] = PCDMonth) )
+			VAR StartW   = IF( ISBLANK(MaxRampW), 1, IF(MaxRampW>=52,1,MaxRampW+1) )
+			VAR Block    = NOT ISBLANK(SSDDate) && NOT ISBLANK(MaxRampW) &&
+			               ( CurYear < PCDYear || (CurYear = PCDYear && CurWeek < StartW) )
+			RETURN
+			"CurSYW="&CurSYW&", CurYear="&CurYear&", CurWeek="&CurWeek&
+			", StartW="&StartW&", Block="&IF(Block,"TRUE","FALSE")
+			
+			```
+		lineageTag: 905438d4-5478-4564-917a-da50ec0adcf8
+
+	measure 'Selected Frozen Forecast Total' =
+			
+			VAR SelectedWeeks = VALUES('Dim_Weeks'[SYW])
+			RETURN
+			SUMX(
+			    SelectedWeeks,
+			    VAR CurSYW  = 'Dim_Weeks'[SYW]
+			
+			    VAR CurYear =
+			        CALCULATE(MAX('Dim_Weeks'[Year]), TREATAS({CurSYW}, 'Dim_Weeks'[SYW]))
+			    VAR CurWeek =
+			        CALCULATE(MAX('Dim_Weeks'[WeekNumber]), TREATAS({CurSYW}, 'Dim_Weeks'[SYW]))
+			
+			    VAR LastYearSYW =
+			        CALCULATE(
+			            MAX('Dim_Weeks'[SYW]),
+			            FILTER(
+			                ALL('Dim_Weeks'),
+			                'Dim_Weeks'[Year] = CurYear - 1 &&
+			                'Dim_Weeks'[WeekNumber] = CurWeek
+			            )
+			        )
+			
+			    RETURN
+			    SUMX(
+			        VALUES('Dim_Date'[Dim_Date]),
+			        VAR SSDDate  = 'Dim_Date'[Dim_Date]
+			        VAR PCDYear  = YEAR(SSDDate)
+			        VAR PCDMonth = MONTH(SSDDate)
+			
+			        VAR MaxRampW =
+			            CALCULATE(
+			                MAX('Ramp'[WeekNumber]),
+			                FILTER(ALL('Ramp'), 'Ramp'[Month] = PCDMonth)
+			            )
+			        VAR StartW =
+			            IF(ISBLANK(MaxRampW), 1, IF(MaxRampW >= 52, 1, MaxRampW + 1))
+			
+			        VAR IsBeforeStart =
+			            (CurYear < PCDYear) || (CurYear = PCDYear && CurWeek < StartW)
+			
+			        RETURN
+			        CALCULATE(
+			            VAR ItemsThisWeek =
+			                -- If you want ONLY items with sales in the selected week, keep it like this:
+			                CALCULATETABLE(
+			                    VALUES('Sales weekly'[Base Item No]),
+			                    TREATAS({CurSYW}, 'Dim_Weeks'[SYW])
+			                )
+			
+			            RETURN
+			            SUMX(
+			                ItemsThisWeek,
+			                VAR bi = 'Sales weekly'[Base Item No]
+			
+			                VAR BaseRows =
+			                    FILTER(
+			                        ALL('SFO Combo'),
+			                        'SFO Combo'[Base Item No] = bi &&
+			                        'SFO Combo'[Global SSD] = SSDDate
+			                    )
+			
+			                VAR MaxF =
+			                    MAXX(BaseRows, 'SFO Combo'[Frozen FC PCDQuantity])
+			
+			                VAR DirectF =
+			                    SUMX(
+			                        FILTER(BaseRows, 'SFO Combo'[SYW] = CurSYW),
+			                        'SFO Combo'[Frozen FC PCDQuantity]
+			                    )
+			
+			                VAR PA =
+			                    COALESCE(
+			                        CALCULATE(
+			                            SELECTEDVALUE('Dim_BaseItem_new'[PA]),
+			                            TREATAS({bi}, 'Dim_BaseItem_new'[Base Item No])
+			                        ),
+			                        MAXX(BaseRows, 'SFO Combo'[PA])
+			                    )
+			
+			                VAR LastYearF =
+			                    SUMX(
+			                        FILTER(
+			                            BaseRows,
+			                            'SFO Combo'[SYW] = LastYearSYW &&
+			                            ISBLANK(RELATED('Ramp'[RampKey])) &&
+			                            'SFO Combo'[Frozen FC PCDQuantity] > 0.3 * MaxF
+			                        ),
+			                        'SFO Combo'[Frozen FC PCDQuantity]
+			                    )
+			
+			                VAR EligibleWeeks =
+			                    DISTINCT(
+			                        SELECTCOLUMNS(
+			                            FILTER(
+			                                BaseRows,
+			                                ISBLANK(RELATED('Ramp'[RampKey])) &&
+			                                'SFO Combo'[Frozen FC PCDQuantity] > 0.3 * MaxF
+			                            ),
+			                            "SYW", 'SFO Combo'[SYW]
+			                        )
+			                    )
+			
+			                VAR NearestSYW =
+			                    MAXX(
+			                        TOPN(
+			                            1,
+			                            FILTER(ALL('Dim_Weeks'), 'Dim_Weeks'[SYW] IN EligibleWeeks),
+			                            ABS('Dim_Weeks'[WeekNumber] - CurWeek), ASC,
+			                            ABS('Dim_Weeks'[Year] - CurYear), ASC
+			                        ),
+			                        'Dim_Weeks'[SYW]
+			                    )
+			
+			                VAR NearestF =
+			                    SUMX(
+			                        FILTER(BaseRows, 'SFO Combo'[SYW] = NearestSYW),
+			                        'SFO Combo'[Frozen FC PCDQuantity]
+			                    )
+			
+			                RETURN
+			                    IF(
+			                        ISBLANK(MaxF),
+			                        BLANK(),
+			                        IF(
+			                            IsBeforeStart,
+			                            -- BEFORE StartW: only direct (no fallback)
+			                            IF(
+			                                PA = "1081 - Seasonal Lighting",
+			                                IF(NOT ISBLANK(DirectF) && DirectF > 0.3 * MaxF, DirectF, BLANK()),
+			                                DirectF
+			                            ),
+			                            -- FROM StartW onward: normal cascade
+			                            IF(
+			                                PA = "1081 - Seasonal Lighting",
+			                                IF(NOT ISBLANK(DirectF) && DirectF > 0.3 * MaxF, DirectF, BLANK()),
+			                                IF(
+			                                    NOT ISBLANK(DirectF) && DirectF > 0.3 * MaxF,
+			                                    DirectF,
+			                                    IF(NOT ISBLANK(LastYearF), LastYearF,
+			                                       IF(NOT ISBLANK(NearestF), NearestF, BLANK())
+			                                    )
+			                                )
+			                            )
+			                        )
+			                    )
+			            )
+			        )
+			    )
+			)
+		formatString: #,0
+		lineageTag: 9d40ddc5-17fe-497a-bfb9-5942efcbe56d
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column PA
+		dataType: string
+		lineageTag: 258f1fda-0765-452a-83c8-a5ba083c7690
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 5cc9a979-90d6-4ca7-843c-4d92b0b1f579
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: f95d3cea-e380-42cd-b8ab-5bbf74f6e3ed
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: ec4a1a28-41a7-4382-a0c9-cce726cbdd4a
+		summarizeBy: none
+		sourceColumn: Global SSD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: 45cb4d93-9c0c-4a88-8a15-b38a963d4cbd
+		summarizeBy: none
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Frozen FC PCDValue'
+		dataType: double
+		lineageTag: 50a43af2-d812-416e-b4f1-80489e6392b6
+		summarizeBy: sum
+		sourceColumn: Frozen FC PCDValue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Frozen FC PCDQuantity'
+		dataType: double
+		formatString: #,0
+		lineageTag: f2039853-a1d1-4634-844e-820c297d413f
+		summarizeBy: sum
+		sourceColumn: Frozen FC PCDQuantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: ab5da423-ebd4-47d5-b06e-bb3cba59ac5e
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD Text'
+		dataType: string
+		lineageTag: feafcbdd-efe7-44ff-834f-be2c4e597acd
+		summarizeBy: none
+		sourceColumn: Global SSD Text
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Total SalesValue'
+		dataType: double
+		lineageTag: e9ae2e77-119f-4b34-8f5b-f77ebd4b6c5e
+		summarizeBy: sum
+		sourceColumn: Total SalesValue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total SalesQuantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 211258c5-6f3d-40e9-8bcd-85b2086fa148
+		summarizeBy: sum
+		sourceColumn: Total SalesQuantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Frozen FC PCD Quantity (comp.)'
+		dataType: string
+		lineageTag: 695e7db3-04a1-467f-b37b-046c9fc1c92d
+		summarizeBy: none
+		sourceColumn: Frozen FC PCD Quantity (comp.)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: 0303ae16-f5d4-4320-97ac-fe77f3302ade
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: c689be72-7e27-4ec8-bb47-94fc3017fae0
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SSD Month'
+		dataType: string
+		lineageTag: b57d3bf7-51c9-4943-ba56-b4e566ee503e
+		summarizeBy: none
+		sourceColumn: SSD Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekNumber
+		dataType: string
+		lineageTag: c29a5efb-30bc-4e83-928f-afae2100206f
+		summarizeBy: none
+		sourceColumn: WeekNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column RampKey = FORMAT([SSD Month], "00") & FORMAT([WeekNumber], "00")
+		lineageTag: 8ed70f22-c1b2-468b-b0dc-6049585e0f00
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Active Store %'
+		dataType: double
+		lineageTag: 698f2098-7249-42c4-a1db-5f263bd41cf5
+		summarizeBy: sum
+		sourceColumn: Active Store %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: 2f09f1d3-3275-401a-b86a-2317c172288b
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'SFO Combo' = m
+		mode: import
+		source = ```
+				let
+				    Source = let
+				    // Pull in three separate queries:
+				    SourceFY23 = #"SFO FY23",
+				    SourceFY24 = #"SFO FY24",
+				    SourceFY25 = #"SFO FY25",
+				
+				    // Append them all:
+				    Combined = Table.Combine({SourceFY23, SourceFY24, SourceFY25}),
+				
+				    // Add custom column: Text.Start([Base Item], 8) & "-" & Date.ToText([Global SSD], "yyyy-MM-dd")
+				    AddCustomColumn1 = Table.AddColumn(Combined, "ItemSSDKey", each Text.Start([Base Item], 8) & "-" & Date.ToText([Global SSD], "yyyy-MM-dd")),
+				
+				    // Add custom column: Text.From([Global SSD])
+				    AddCustomColumn2 = Table.AddColumn(AddCustomColumn1, "Global SSD Text", each Text.From([Global SSD]))
+				in
+				    AddCustomColumn2,
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Active Store %", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","-","0",Replacer.ReplaceText,{"Active Store %"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value",{{"Active Store %", type number}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type1", each true),
+				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "PA No", each Text.Start([PA], 4)),
+				    #"Added Custom1" = Table.AddColumn(#"Added Custom", "ItemSSDSYWKey", each Text.Start([Base Item], 8) & "-" & 
+				Date.ToText([Global SSD], "yyyy-MM-dd") & "-" & 
+				Text.From([SYW])),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "SSD Month", each Date.Month(Date.FromText([Global SSD Text]))),
+				    #"Added Custom3" = Table.AddColumn(#"Added Custom2", "WeekNumber", each Number.FromText(Text.End(Text.From([SYW]), 2))),
+				    #"Added Custom4" = Table.AddColumn(#"Added Custom3", "Base Item No", each Text.Start([Base Item],8)),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom4",{{"Base Item No", type text}}),
+				    #"Added Custom5" = Table.TransformColumns(
+				    #"Changed Type2",
+				    {
+				        { "Base Item",
+				        (x as any) as text =>
+				          let
+				            s = Text.From(x)
+				          in
+				            if Text.Contains(s, "-")
+				            then Text.TrimEnd( Text.BeforeDelimiter(s, "-") )
+				                 & " - "
+				                 & Text.TrimStart( Text.AfterDelimiter(s, "-") )
+				            else s,
+				        type text
+				      }
+				    }
+				),
+				    #"Added Custom6" = Table.TransformColumns(#"Added Custom5",
+				    {
+				        { "PA",
+				        (x as any) as text =>
+				          let
+				            s = Text.From(x)
+				          in
+				            if Text.Contains(s, "-")
+				            then Text.TrimEnd( Text.BeforeDelimiter(s, "-") )
+				                 & " - "
+				                 & Text.TrimStart( Text.AfterDelimiter(s, "-") )
+				            else s,
+				        type text
+				      }
+				    }
+				)
+				in
+				    #"Added Custom6"
+				```
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

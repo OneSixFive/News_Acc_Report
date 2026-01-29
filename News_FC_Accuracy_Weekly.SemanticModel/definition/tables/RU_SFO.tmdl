@@ -1,0 +1,206 @@
+table RU_SFO
+	lineageTag: d0aebc8a-9c11-4081-bc3f-094b2ea38b7f
+
+	measure 'Sales FC Accuracy %' =
+			
+			VAR _Sales     = SUM ( RU_Sales[Quantity Specific YW] )
+			VAR _Forecast  = SUM ( RU_SFO[RU FC QTY] )
+			RETURN
+			    DIVIDE ( _Sales , _Forecast )
+		formatString: 0\ %;-0\ %;0\ %
+		lineageTag: aa9db97f-15b0-4e78-acd3-d000073a7b27
+
+	measure 'Active Stores (Weighted) %' =
+			
+			VAR _Numerator =
+			    SUMX (
+			        'RU_SFO',
+			        RU_SFO[RU Active Store %] * RU_SFO[RU Sales QTY backup]
+			    )
+			VAR _Denominator = SUM ( RU_SFO[RU Sales QTY backup] )
+			RETURN
+			    DIVIDE ( _Numerator , _Denominator )
+		formatString: 0\ %;-0\ %;0\ %
+		lineageTag: 94104273-5888-4118-bf13-6dd8ad38139c
+
+	column PA
+		dataType: string
+		lineageTag: 5332085b-d42e-45cf-874e-7ebb71239f73
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 366c3ec3-3f6d-4563-a4bd-99a24ac714ae
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: 6d5a2a3b-75a2-4d1e-a42d-c0f61ab87e9b
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RU SSD'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 24cacf01-a7e6-4572-b0c3-229b69299f85
+		summarizeBy: none
+		sourceColumn: RU SSD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column RU
+		dataType: string
+		lineageTag: 2b2b4123-369d-494d-a356-f372e4864dde
+		summarizeBy: none
+		sourceColumn: RU
+
+		annotation SummarizationSetBy = Automatic
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: b828c323-80d3-41b4-916c-df04641ff225
+		summarizeBy: none
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RU Active Store %'
+		dataType: double
+		lineageTag: b18948d9-ba74-473a-a007-1b8715d7d1cc
+		summarizeBy: sum
+		sourceColumn: RU Active Store %
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'RU FC QTY'
+		dataType: double
+		formatString: #,0
+		lineageTag: 8428e3fc-6d9f-4e56-b089-0bff74fa94eb
+		summarizeBy: sum
+		sourceColumn: RU FC QTY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'RU Sales QTY'
+		dataType: double
+		formatString: #,0
+		lineageTag: 7d1975c4-b1ee-4df9-a5a8-fcd92c367da8
+		summarizeBy: sum
+		sourceColumn: RU Sales QTY
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	column 'Base item no'
+		dataType: string
+		lineageTag: a63cdd50-ee21-48c7-9877-de4e623ce3ee
+		summarizeBy: none
+		sourceColumn: Base item no
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RU Sales QTY backup'
+		dataType: double
+		lineageTag: a8ab7990-e1b0-474b-9711-9ec01e36b892
+		summarizeBy: sum
+		sourceColumn: RU Sales QTY backup
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition RU_SFO = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\dmshi5\OneDrive - Inter IKEA Group\7. Navigating Business\Analysis\News performance\Dataset\LHE_powerbi_news_RU.xlsx"), null, true),
+				    SFO_Sheet = Source{[Item="SFO",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(SFO_Sheet, [PromoteAllScalars=true]),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Promoted Headers",{"Column11", "Column12"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns1", each ([Base Item] <> null and [Base Item] <> "  ")),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"Active Store %", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","-","1",Replacer.ReplaceText,{"Active Store %"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Replaced Value",{"Frozen FC PCD Quantity (comp.)"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Columns",{{"Active Store %", type number}, {"Total Sales#(lf)Quantity", type number}, {"Frozen FC PCD#(lf)Quantity", type number}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type1",{{"Frozen FC PCD#(lf)Quantity", "RU FC QTY"}, {"Total Sales#(lf)Quantity", "RU Sales QTY"}, {"Active Store %", "RU Active Store %"}}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Renamed Columns",{{"SYW", Int64.Type}, {"RU SSD", type date}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type2", "Base item no", each Text.Start([Base Item],8)),
+				    #"Added Custom1" = Table.TransformColumns(
+				    #"Added Custom",      // <-- replace with your prior step name
+				    {
+				      { "Base Item",
+				        (x as any) as text =>
+				          let
+				            s = Text.From(x)
+				          in
+				            if Text.Contains(s, "-")
+				            then Text.TrimEnd( Text.BeforeDelimiter(s, "-") )
+				                 & " - "
+				                 & Text.TrimStart( Text.AfterDelimiter(s, "-") )
+				            else s,
+				        type text
+				      }
+				    }
+				),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Added Custom1",{{"Base item no", type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type3", {"Base item no", "SYW", "RU"}, RU_Sales, {"Base item no", "Year Week", "Retail Unit Code"}, "RU_Sales", JoinKind.LeftOuter),
+				    #"Expanded RU_Sales" = Table.ExpandTableColumn(#"Merged Queries", "RU_Sales", {"Quantity Specific YW"}, {"RU_Sales.Quantity Specific YW"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Expanded RU_Sales",{{"RU_Sales.Quantity Specific YW", "RU Sales QTY backup"}}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Renamed Columns1",null,0,Replacer.ReplaceValue,{"RU Sales QTY backup"}),
+				    #"Added Custom2" = Table.TransformColumns(
+				    #"Replaced Value1",
+				    {
+				        { "Base Item",
+				        (x as any) as text =>
+				          let
+				            s = Text.From(x)
+				          in
+				            if Text.Contains(s, "-")
+				            then Text.TrimEnd( Text.BeforeDelimiter(s, "-") )
+				                 & " - "
+				                 & Text.TrimStart( Text.AfterDelimiter(s, "-") )
+				            else s,
+				        type text
+				      }
+				    }
+				),
+				    #"Added Custom3" = Table.TransformColumns(
+				    #"Added Custom2",
+				    {
+				        { "PA",
+				        (x as any) as text =>
+				          let
+				            s = Text.From(x)
+				          in
+				            if Text.Contains(s, "-")
+				            then Text.TrimEnd( Text.BeforeDelimiter(s, "-") )
+				                 & " - "
+				                 & Text.TrimStart( Text.AfterDelimiter(s, "-") )
+				            else s,
+				        type text
+				      }
+				    }
+				)
+				in
+				    #"Added Custom3"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

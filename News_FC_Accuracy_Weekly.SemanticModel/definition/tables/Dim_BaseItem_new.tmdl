@@ -1,0 +1,64 @@
+table Dim_BaseItem_new
+	lineageTag: fc0bb368-8be3-48f2-9983-bbcf9c9ca8c9
+
+	column PA
+		dataType: string
+		lineageTag: a7f1cbd2-a8a5-4817-8349-de806916aba0
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 60f2171f-b33d-461c-8b1a-4f45b5fc40ae
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: a1e17d3e-9b9e-423b-a0b4-312973dcdebd
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: ab2002e2-4485-4a38-b223-3ea3ff216788
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: ac407578-be80-4331-83a8-4f6086293f13
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_BaseItem_new = m
+		mode: import
+		source =
+				let
+				    Source = #"Sales weekly",
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Family Name", "Base Item", "PA", "PA No"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Other Columns",{"PA", "Family Name", "Base Item", "PA No"}),
+				    #"Appended Query" = Table.Combine({#"Reordered Columns", #"SFO Combo", #"EDS data"}),
+				    #"Removed Other Columns1" = Table.SelectColumns(#"Appended Query",{"PA", "Family Name", "Base Item", "PA No"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns1", {"Base Item"}),
+				    #"Added Custom" = Table.AddColumn(#"Removed Duplicates", "Base Item No", each Text.Start([Base Item],8)),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Base Item No", type text}}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Changed Type",{"PA", "Family Name", "Base Item", "Base Item No", "PA No"}),
+				    #"Removed Duplicates1" = Table.Distinct(#"Reordered Columns1", {"Base Item No"})
+				in
+				    #"Removed Duplicates1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

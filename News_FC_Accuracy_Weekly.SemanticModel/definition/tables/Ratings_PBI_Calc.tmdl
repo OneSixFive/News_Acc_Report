@@ -1,0 +1,201 @@
+table Ratings_PBI_Calc
+	lineageTag: 4bfffaa1-e465-4d56-8084-d3cdf9975581
+
+	measure Rating_WeightedAvg_16Weeks_PBI = ```
+			
+			VAR -- 1) Identify the user’s maximum selected SYW
+			    LatestSelectedSYW =
+			    CALCULATE(
+			        MAX( Dim_Weeks[SYW] ),
+			        ALLSELECTED( Dim_Weeks )
+			    )
+			
+			VAR -- 2) From the entire Dim_Weeks, pick 16 weeks <= that SYW
+			    Last16Weeks =
+			    TOPN(
+			        16,
+			        FILTER(
+			            ALL( Dim_Weeks ),  -- remove row-level filters on weeks
+			            Dim_Weeks[SYW] <= LatestSelectedSYW
+			        ),
+			        Dim_Weeks[SYW],
+			        DESC
+			    )
+			
+			VAR -- 3) Add columns for the Nominator and Denominator
+			    TableWithNomDen =
+			    ADDCOLUMNS(
+			        Last16Weeks,
+			        "WeekNominatorSkipping6",
+			            VAR ThisWeek = Dim_Weeks[SYW]
+			            RETURN
+			                CALCULATE(
+			                    SUMX(
+			                        'Ratings_PBI_Calc',
+			                        'Ratings_PBI_Calc'[PBI.Overall rating] 
+			                            * 'Ratings_PBI_Calc'[Sales Quantity]
+			                    ),
+			                    KEEPFILTERS( TREATAS( { ThisWeek }, Dim_Weeks[SYW] ) ),
+			                    'Ratings_PBI_Calc'[PBI.Overall rating] <> 6
+			                ),
+			        "WeekDenominatorSkipping6",
+			            VAR ThisWeek = Dim_Weeks[SYW]
+			            RETURN
+			                CALCULATE(
+			                    SUM( 'Ratings_PBI_Calc'[Sales Quantity] ),
+			                    KEEPFILTERS( TREATAS( { ThisWeek }, Dim_Weeks[SYW] ) ),
+			                    'Ratings_PBI_Calc'[PBI.Overall rating] <> 6
+			                )
+			    )
+			
+			VAR Nominator =
+			    SUMX(
+			        TableWithNomDen,
+			        [WeekNominatorSkipping6]
+			    )
+			
+			VAR Denominator =
+			    SUMX(
+			        TableWithNomDen,
+			        [WeekDenominatorSkipping6]
+			    )
+			
+			RETURN
+			DIVIDE( Nominator, Denominator )
+			```
+		formatString: #,0.0
+		lineageTag: afc49822-8058-4898-9b93-9f8b33aa0a40
+
+	column HFB
+		dataType: string
+		lineageTag: 447a7167-0d0d-4eed-8615-934aaedd7019
+		summarizeBy: none
+		sourceColumn: HFB
+
+		annotation SummarizationSetBy = Automatic
+
+	column PA
+		dataType: string
+		lineageTag: a9b909c6-e46e-484a-a6fb-14b2c1fb3bbf
+		summarizeBy: none
+		sourceColumn: PA
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Family Name'
+		dataType: string
+		lineageTag: 0f18b483-3f84-4a3d-8ac9-30291c06df1f
+		summarizeBy: none
+		sourceColumn: Family Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item'
+		dataType: string
+		lineageTag: fa53e7a9-9da4-420d-b014-a63c86da15dc
+		summarizeBy: none
+		sourceColumn: Base Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column SYW
+		dataType: int64
+		formatString: 0
+		lineageTag: 29b854fd-4d53-48fc-bd37-265fcb0ed70e
+		summarizeBy: none
+		sourceColumn: SYW
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Global SSD'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 049f6b60-bc8a-4cd4-930c-af0bc1aa3e2c
+		summarizeBy: none
+		sourceColumn: Global SSD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Global SSD Text'
+		dataType: string
+		lineageTag: 71444e55-55a5-4cc6-9f69-8b096ef2d215
+		summarizeBy: none
+		sourceColumn: Global SSD Text
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PA No'
+		dataType: string
+		lineageTag: fe1063fc-c97f-43e5-9dad-ba7baeef4804
+		summarizeBy: none
+		sourceColumn: PA No
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDSYWKey
+		dataType: string
+		lineageTag: 7cea70f4-4313-4fd7-8a31-272db987f9d3
+		summarizeBy: none
+		sourceColumn: ItemSSDSYWKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemSSDKey
+		dataType: string
+		lineageTag: b98f35cb-4d68-43d2-af4f-3bae4e8ac979
+		summarizeBy: none
+		sourceColumn: ItemSSDKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PBI.Overall rating'
+		dataType: double
+		lineageTag: d4286616-8108-4d5c-91ce-1d2bef9c8808
+		summarizeBy: sum
+		sourceColumn: PBI.Overall rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: 14dd35a1-8fd8-4128-b635-bc49d220c273
+		summarizeBy: sum
+		sourceColumn: Sales Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Item No'
+		dataType: string
+		lineageTag: cde5c54f-f58a-4f97-b679-af2cd8e7fb12
+		summarizeBy: none
+		sourceColumn: Base Item No
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Ratings_PBI_Calc = m
+		mode: import
+		source =
+				let
+				    Source = #"Sales weekly",
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"HFB", "PA", "Family Name", "Base Item", "Global SSD", "SYW", "Sales Quantity", "ItemSSDKey", "Global SSD Text", "PA No", "ItemSSDSYWKey"}),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Removed Other Columns",{"HFB", "PA", "Family Name", "Base Item", "Global SSD", "SYW", "ItemSSDKey", "Global SSD Text", "PA No", "ItemSSDSYWKey", "Sales Quantity"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Reordered Columns1",{"HFB", "PA", "Family Name", "Base Item", "SYW", "Global SSD", "Global SSD Text", "PA No", "ItemSSDSYWKey", "ItemSSDKey"}),
+				    #"Merged Queries" = Table.NestedJoin(#"Reordered Columns", {"HFB", "PA", "Family Name", "Base Item", "SYW", "Global SSD"}, Ratings_PBI, {"HFB", "PA", "Family Name", "Base Item", "SYW", "Sale Start Date Global"}, "Ratings_PBI", JoinKind.LeftOuter),
+				    #"Expanded Ratings_PBI" = Table.ExpandTableColumn(#"Merged Queries", "Ratings_PBI", {"Overall rating"}, {"Ratings_PBI.Overall rating"}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Expanded Ratings_PBI",null,6,Replacer.ReplaceValue,{"Ratings_PBI.Overall rating"}),
+				    #"Reordered Columns2" = Table.ReorderColumns(#"Replaced Value",{"HFB", "PA", "Family Name", "Base Item", "SYW", "Global SSD", "Global SSD Text", "PA No", "ItemSSDSYWKey", "ItemSSDKey", "Ratings_PBI.Overall rating", "Sales Quantity"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Reordered Columns2",{{"Ratings_PBI.Overall rating", "PBI.Overall rating"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Base Item No", each Text.Start([Base Item],8)),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"Base Item No", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,360 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 1.6580619480992114,
+        "y": 331.61238109591113
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 276.08456886697451,
+            "y": 0
+          },
+          "nodeIndex": "Sales weekly",
+          "nodeLineageTag": "37a99f12-eab1-4651-94b4-11f8f8891455",
+          "size": {
+            "height": 517.20277908558671,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 1015.6905001555522,
+            "y": 838.18480620045386
+          },
+          "nodeIndex": "Dim_Weeks",
+          "nodeLineageTag": "02ba49d6-dee9-44de-b317-132fb28bc243",
+          "size": {
+            "height": 228.95865975971896,
+            "width": 233
+          },
+          "zIndex": 19
+        },
+        {
+          "location": {
+            "x": 2291.1439724553907,
+            "y": 2663.520912594337
+          },
+          "nodeIndex": "Dim_ItemSSD",
+          "nodeLineageTag": "a0b3dd7a-001a-4394-9c33-6bdd9da0a013",
+          "size": {
+            "height": 382.5905147138152,
+            "width": 234
+          },
+          "zIndex": 17
+        },
+        {
+          "location": {
+            "x": 540.251818214511,
+            "y": 0
+          },
+          "nodeIndex": "EDS data",
+          "nodeLineageTag": "d6dc60bd-3e73-484c-9717-1927d72b385e",
+          "size": {
+            "height": 595.33951930275487,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 2718.4175996742979,
+            "y": 2185.4467748338766
+          },
+          "nodeIndex": "Dim_Family",
+          "nodeLineageTag": "e396fe85-9a18-4631-af21-6d5932508aef",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 16
+        },
+        {
+          "location": {
+            "x": 2743.8542114653928,
+            "y": 2425.6942468360066
+          },
+          "nodeIndex": "Dim_PA",
+          "nodeLineageTag": "46d0fb42-c6e8-4eb0-af61-7ef153770e0e",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 2422.6609330874976,
+            "y": 2176.7306899832538
+          },
+          "nodeIndex": "Dim_BaseItem",
+          "nodeLineageTag": "776c0a3c-e0cf-4e98-92b0-1aa8aa0fbf0f",
+          "size": {
+            "height": 411.72143562966119,
+            "width": 234
+          },
+          "zIndex": 22
+        },
+        {
+          "location": {
+            "x": 2509.6892167890419,
+            "y": 5.0516683229242858
+          },
+          "nodeIndex": "SFO FY23",
+          "nodeLineageTag": "1de54170-d37f-4e9b-aa33-eea7549acfa6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 2505.7046889812041,
+            "y": 329.01677771297096
+          },
+          "nodeIndex": "SFO FY24",
+          "nodeLineageTag": "4d41e5c0-4ccd-4add-b1e7-811955de8cd0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 2504.4055058628351,
+            "y": 670.81349244530952
+          },
+          "nodeIndex": "SFO FY25",
+          "nodeLineageTag": "a138b4e3-75cd-4c93-9254-d27e7814b63e",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 13.903539439344044,
+            "y": 0
+          },
+          "nodeIndex": "SFO Combo",
+          "nodeLineageTag": "2a76b452-5ae8-4747-8711-0b7b0d7861f9",
+          "size": {
+            "height": 482.69315650304236,
+            "width": 234
+          },
+          "zIndex": 26
+        },
+        {
+          "location": {
+            "x": 1280.1539730509305,
+            "y": 805.14644615029806
+          },
+          "nodeIndex": "Dim_Date",
+          "nodeLineageTag": "d9bd7b82-12c4-4807-b677-445390d8ba05",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 25
+        },
+        {
+          "location": {
+            "x": 264.11551565963106,
+            "y": 689.218312207483
+          },
+          "nodeIndex": "SL data",
+          "nodeLineageTag": "6fd1157f-591a-4ca7-b36e-8bddfc3c26d6",
+          "size": {
+            "height": 445.18505657976272,
+            "width": 239.41941917777058
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 2550.3571436858574,
+            "y": 2669.4795723540556
+          },
+          "nodeIndex": "Dim_ItemSSDSYW",
+          "nodeLineageTag": "935aadab-a4d5-489e-8075-80a754209541",
+          "size": {
+            "height": 301.9586597597189,
+            "width": 234
+          },
+          "zIndex": 23
+        },
+        {
+          "location": {
+            "x": 11.91731951943774,
+            "y": 524.3620588552609
+          },
+          "nodeIndex": "Ramp",
+          "nodeLineageTag": "0bfcad5b-ff55-4692-97d4-e5ae458bb165",
+          "size": {
+            "height": 165.92242756525059,
+            "width": 234
+          },
+          "zIndex": 18
+        },
+        {
+          "location": {
+            "x": 2959.58021882841,
+            "y": 2629.0012933253975
+          },
+          "nodeIndex": "Sort table",
+          "nodeLineageTag": "e8c80894-bd4d-41f4-a109-d7260635d92f",
+          "size": {
+            "height": 385.4074565559705,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1802.0644982312604,
+            "y": 838.84555508916094
+          },
+          "nodeIndex": "Rec_Ret_Price",
+          "nodeLineageTag": "47c04605-5e03-4cd3-9ebd-ba893806264a",
+          "size": {
+            "height": 257.43501671615786,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 2248.5905368299964,
+            "y": 0.53202644419116041
+          },
+          "nodeIndex": "Ratings",
+          "nodeLineageTag": "49d18c5f-f188-49aa-a3bf-6a64d54e3543",
+          "size": {
+            "height": 516.82555825903637,
+            "width": 234
+          },
+          "zIndex": 21
+        },
+        {
+          "location": {
+            "x": 1646.9718145012025,
+            "y": 0
+          },
+          "nodeIndex": "RU_SL",
+          "nodeLineageTag": "6f3f5474-33d6-4f1d-a307-37345f4dcde9",
+          "size": {
+            "height": 357.40745655597004,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 1129.23692390757,
+            "y": 1.9862199199062935
+          },
+          "nodeIndex": "RU_SFO",
+          "nodeLineageTag": "d0aebc8a-9c11-4081-bc3f-094b2ea38b7f",
+          "size": {
+            "height": 359.58659759718876,
+            "width": 234
+          },
+          "zIndex": 20
+        },
+        {
+          "location": {
+            "x": 1798.5930369159896,
+            "y": 536.76890255871069
+          },
+          "nodeIndex": "Dim_RU_SSD",
+          "nodeLineageTag": "6fc6954e-651a-4316-a319-8d3853b4e880",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1798.5930369159896,
+            "y": 665.38367316860786
+          },
+          "nodeIndex": "Dim_RU",
+          "nodeLineageTag": "88d9032b-8b9e-4c50-bf35-786c16950e78",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1377.5144138958563,
+            "y": 0
+          },
+          "nodeIndex": "RU_Sales",
+          "nodeLineageTag": "94310ed7-8e5c-4edc-b68f-a33bf655a0a7",
+          "size": {
+            "height": 474.6016532111741,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 2248.3077346868395,
+            "y": 536.27281967533736
+          },
+          "nodeIndex": "Ratings_PBI",
+          "nodeLineageTag": "61c9117a-39f8-4481-83e3-64c8a76c2eb8",
+          "size": {
+            "height": 265.87597927915658,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 532.21372388780344,
+            "y": 691.01883238680966
+          },
+          "nodeIndex": "Ratings_PBI_Calc",
+          "nodeLineageTag": "4bfffaa1-e465-4d56-8084-d3cdf9975581",
+          "size": {
+            "height": 444.99405415315937,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1546.0264710904285,
+            "y": 839.3416909578699
+          },
+          "nodeIndex": "Dim_BaseItem_new",
+          "nodeLineageTag": "fc0bb368-8be3-48f2-9983-bbcf9c9ca8c9",
+          "size": {
+            "height": 201.82085895878163,
+            "width": 234
+          },
+          "zIndex": 24
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 50.346892102823105,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

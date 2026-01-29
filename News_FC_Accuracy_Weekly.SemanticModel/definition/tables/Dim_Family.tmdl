@@ -1,0 +1,23 @@
+table Dim_Family
+	lineageTag: e396fe85-9a18-4631-af21-6d5932508aef
+
+	column 'Family Name'
+		lineageTag: 15277150-8cdb-4353-8f8c-7124bec5484f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Family Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Family = calculated
+		mode: import
+		source =
+				DISTINCT(
+				    UNION(
+				        SELECTCOLUMNS('Sales weekly', "Family Name", 'Sales weekly'[Family Name]),
+				        SELECTCOLUMNS('EDS data', "Family Name", 'EDS data'[Family Name])
+				    )
+				)
+
+	annotation PBI_Id = 7a92fc9621954c118b9aa85d9c171dbf
+
